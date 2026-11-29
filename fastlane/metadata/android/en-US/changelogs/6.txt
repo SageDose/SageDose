@@ -1,0 +1,5 @@
+- Hardened Android 14+ reminders with AlarmManager exact alarms, permission onboarding prompt, graceful fallback, and dismiss re-nudge handling
+- Added UTC + local zone offset storage for intake logs and versioned JSON backup schema v3
+- Added custom 3-color theme palette studio and collapsible Completed Today tray
+- Added in-app Medical Disclaimer and Open-Source Licenses viewer (GPL-3.0-or-later & verbatim SIL OFL-1.1)
+- Disabled cloud Auto Backup for local-only health data privacy and added stale report cache cleanup

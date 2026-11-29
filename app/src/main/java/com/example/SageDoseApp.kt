@@ -4,6 +4,7 @@ import android.app.Application
 import com.example.data.local.PreferencesRepository
 import com.example.data.local.SageDoseDatabase
 import com.example.data.repository.MedicationRepository
+import com.example.export.ReportExporter
 import com.example.notifications.NotificationHelper
 import com.example.notifications.ReminderScheduler
 import kotlinx.coroutines.CoroutineScope
@@ -40,6 +41,7 @@ class SageDoseApp : Application() {
         )
 
         appScope.launch {
+            ReportExporter.pruneStaleCachedReports(this@SageDoseApp)
             val prefs = preferencesRepository.getSnapshot()
             NotificationHelper.ensureChannels(this@SageDoseApp, prefs)
         }

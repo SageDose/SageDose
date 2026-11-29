@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.HealthAndSafety
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.LocalOffer
 import androidx.compose.material.icons.rounded.Lock
@@ -78,11 +79,13 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.R
 import com.example.data.model.AppColorPalette
 import com.example.data.model.HeadingStyle
 import com.example.data.model.ThemeMode
 import com.example.notifications.SoundOption
+import com.example.ui.components.AboutLicensesDialog
 import com.example.ui.components.BotanicalCard
 import com.example.ui.components.CustomThemeDialog
 import com.example.ui.components.StatusPill
@@ -123,6 +126,7 @@ fun SettingsScreen(
     var showSoundList by remember { mutableStateOf(false) }
     var showRefillTimePicker by remember { mutableStateOf(false) }
     var showCustomThemeDialog by remember { mutableStateOf(false) }
+    var showAboutLicensesDialog by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -929,6 +933,60 @@ fun SettingsScreen(
             }
         }
 
+        // About, Medical Disclaimer & Open-Source Licenses
+        item(key = "about_legal_card") {
+            BotanicalCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Info,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_about_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        StatusPill(
+                            text = "v${BuildConfig.VERSION_NAME} • GPL-3.0+",
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+                    Text(
+                        text = "Personal medication tracker & reminder utility only (not a medical device). Licensed under GNU GPL v3.0 or later with zero cloud tracking.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedButton(
+                        onClick = { showAboutLicensesDialog = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("open_about_licenses_button"),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Icon(Icons.Rounded.Info, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.settings_about_licenses_button))
+                    }
+                }
+            }
+        }
+
         item(key = "settings_bottom_spacer") {
             Spacer(modifier = Modifier.height(72.dp))
         }
@@ -958,6 +1016,12 @@ fun SettingsScreen(
                 onSaveCustomPalette(primary, secondary, tertiary)
                 showCustomThemeDialog = false
             }
+        )
+    }
+
+    if (showAboutLicensesDialog) {
+        AboutLicensesDialog(
+            onDismiss = { showAboutLicensesDialog = false }
         )
     }
 }

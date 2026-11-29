@@ -1,0 +1,14 @@
+SageDose is a 100% local-first, open-source medication tracker designed for flexible real-world dosing and privacy.
+
+Key Features:
+- Anti-Conditioning Randomized Reminders: Fires each dose alert at a fresh random minute inside your chosen ±5 to ±30 minute window to help prevent alarm fatigue.
+- Reliable Android 14+ Alarms: Uses AlarmManager exact alarms (with graceful fallback), actionable sticky notifications (Take, Quick-Dose-Picker, Delay, Skip), configurable repeat nudges, and automatic recovery after reboots or timezone changes.
+- Flexible Dosing & Inhaler Support: Handles fixed doses, flexible dose ranges, splittable half-tablets, Rescue vs. Controller inhaler labels, and unscheduled PRN / extra doses.
+- Dynamic Condition Check-Ins: Built-in templates for Asthma, ADHD, Allergies, Migraine, Anxiety, and General, plus custom conditions, relief tags, and trigger tags (such as pollen, exercise, or cold air).
+- Double-Dose Safety Guard: Warns before logging another dose of the same medication within your configurable cooldown window using timezone-safe UTC timing.
+- Refill Burn-Rate Forecasting: Estimates days remaining from both your rolling 14-day actual consumption and worst-case maximum prescribed dose, with manual pill/puff count reconciliation.
+- 30-Day Adherence History & Doctor Reports: Interactive heatmap, post-midnight "Catch up on Yesterday" queue, and on-device PDF and CSV clinician visit reports filterable by condition.
+- Personalized Material 3 Themes: Six curated color palettes, a custom 3-color palette studio, Material You dynamic color, pure black AMOLED dark mode, and serif or sans-serif headings.
+- Strict Local Privacy: Zero accounts, zero internet permission, zero analytics, and cloud backup disabled. Export portable JSON backups whenever you upgrade devices.
+
+Disclaimer: SageDose is a personal logging and reminder utility only and is not a medical device. Always follow your clinician's and pharmacist's guidance.

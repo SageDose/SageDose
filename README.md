@@ -65,7 +65,7 @@ Most medication reminder apps assume rigid schedules, single fixed pills, cloud 
 - **Zero proprietary dependencies:** No Google Play Services (GMS), Firebase, Crashlytics, ML Kit, or closed-source ad/analytics SDKs.
 - **Open-source stack only:** Kotlin, Jetpack Compose (Material 3), AndroidX Room, DataStore Preferences, Navigation Compose, Lifecycle, Coroutines, Moshi, and Android platform APIs (`AlarmManager`, `PdfDocument`, `RingtoneManager`).
 - **Reproducible build metadata:** `dependenciesInfo { includeInApk = false; includeInBundle = false }` is configured in `app/build.gradle.kts` to strip Google Play's proprietary dependency signing block.
-- **Zero network permissions:** `INTERNET` is not requested in `AndroidManifest.xml`.
+- **Zero network permissions & no cloud auto-backup:** `INTERNET` is not requested in `AndroidManifest.xml`, and Android Auto Backup (`android:allowBackup="false"`) is disabled so sensitive medication logs stay strictly on-device unless you explicitly export them. See [`PRIVACY.md`](PRIVACY.md) for the full privacy policy.
 
 ---
 

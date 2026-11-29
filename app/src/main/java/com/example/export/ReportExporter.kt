@@ -442,12 +442,27 @@ object ReportExporter {
         document.close()
     }
 
+    fun pruneStaleCachedReports(
+        context: Context,
+        maxAgeMillis: Long = 24L * 60L * 60L * 1000L,
+        nowMillis: Long = System.currentTimeMillis()
+    ) {
+        val reportsDir = File(context.cacheDir, "reports")
+        if (!reportsDir.exists() || !reportsDir.isDirectory) return
+        reportsDir.listFiles()?.forEach { file ->
+            if (file.isFile && (nowMillis - file.lastModified()) > maxAgeMillis) {
+                runCatching { file.delete() }
+            }
+        }
+    }
+
     fun buildShareIntent(
         context: Context,
         fileName: String,
         mimeType: String,
         writeBlock: (OutputStream) -> Unit
     ): Intent {
+        pruneStaleCachedReports(context)
         val reportsDir = File(context.cacheDir, "reports").apply { mkdirs() }
         val file = File(reportsDir, fileName)
         FileOutputStream(file).use(writeBlock)

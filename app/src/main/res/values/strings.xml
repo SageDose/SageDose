@@ -58,4 +58,12 @@
     <string name="exact_alarm_permission_title">Enable exact reminder timing</string>
     <string name="exact_alarm_permission_body">Allow Alarms &amp; Reminders so your randomized dose alerts and repeat nudges fire on time even while your phone sleeps. Without it, Android may delay alerts.</string>
     <string name="exact_alarm_permission_action">Allow Exact Alarms</string>
+
+    <!-- About & Legal Notices -->
+    <string name="settings_about_title">About &amp; Legal Notices</string>
+    <string name="settings_about_licenses_button">Disclaimer &amp; Open-Source Licenses</string>
+    <string name="about_medical_disclaimer_title">Medical Disclaimer</string>
+    <string name="about_medical_disclaimer_body">SageDose is a personal logging and reminder utility only. It is not a certified medical device and does not provide medical advice, diagnosis, or treatment recommendations. Always follow your clinician\'s and pharmacist\'s guidance, and do not rely solely on software notifications for life-critical medications.</string>
+    <string name="about_gpl_title">GNU General Public License v3.0 or later</string>
+    <string name="about_gpl_body">SageDose is free software licensed under the GNU General Public License, version 3 or any later version (GPL-3.0-or-later). This program comes with ABSOLUTELY NO WARRANTY; you are free to run, study, share, and modify it under the terms of the GPL.</string>
 </resources>
