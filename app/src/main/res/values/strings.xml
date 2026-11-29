@@ -1,0 +1,61 @@
+<resources>
+    <string name="app_name">SageDose</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">Today</string>
+    <string name="nav_meds">Meds</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Common -->
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_close">Close</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_take">Take</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_refill">Refill</string>
+
+    <!-- Today Screen -->
+    <string name="today_title">Today</string>
+    <string name="today_add_first_med">Add your first medication</string>
+    <string name="today_empty_title">Your calm daily schedule awaits</string>
+    <string name="today_empty_subtitle">Add your medications to receive randomized reminders within your safe dose window and track daily intake effortlessly.</string>
+    <string name="today_intake_summary_title">Today\'s Intake</string>
+    <string name="today_schedule_title">Scheduled Doses</string>
+    <string name="today_low_supply_title">Refill Alert</string>
+
+    <!-- Meds Screen -->
+    <string name="meds_title">Medication Cabinet</string>
+    <string name="meds_add">Add Medication</string>
+    <string name="meds_adjust_dosage">Adjust Dosage</string>
+    <string name="meds_log_refill">Log Refill</string>
+    <string name="meds_empty_title">No medications yet</string>
+    <string name="meds_empty_subtitle">Track prescriptions, randomized reminder windows, dosage history, and refill alerts in one quiet place.</string>
+
+    <!-- History Screen -->
+    <string name="history_title">30-Day History</string>
+    <string name="history_export_report">Doctor Report</string>
+    <string name="history_all_meds">All Meds</string>
+    <string name="history_no_logs">No intake logs recorded for this date.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_sound">Reminder Sound</string>
+    <string name="settings_test_reminder">Send Test Reminder</string>
+    <string name="settings_refill_prefs">Refill Alerts</string>
+    <string name="settings_backup_title">Device Transfer &amp; Backup</string>
+    <string name="settings_export_backup">Export JSON Backup</string>
+    <string name="settings_import_backup">Import JSON Backup</string>
+
+    <!-- Notifications & Exact Alarms -->
+    <string name="notif_permission_title">Enable medication reminders</string>
+    <string name="notif_permission_body">Allow notifications so SageDose can alert you at a random time inside your dose window and send recurring refill reminders.</string>
+    <string name="notif_permission_action">Allow Notifications</string>
+    <string name="exact_alarm_permission_title">Enable exact reminder timing</string>
+    <string name="exact_alarm_permission_body">Allow Alarms &amp; Reminders so your randomized dose alerts and repeat nudges fire on time even while your phone sleeps. Without it, Android may delay alerts.</string>
+    <string name="exact_alarm_permission_action">Allow Exact Alarms</string>
+</resources>

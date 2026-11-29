@@ -1,0 +1,6 @@
+{
+  "name": "SageDose",
+  "description": "A calm botanical medication reminder and intake tracker with randomized reminder windows, 30-day adherence dashboard, dosage adjustments, recurring refill alerts, and doctor-ready PDF/CSV reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
