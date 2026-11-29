@@ -4,6 +4,7 @@
 
 ![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024--36)-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
+![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)
 ![Architecture](https://img.shields.io/badge/Storage-100%25%20Local%20Room%20SQLite-2E6B4E)
 ![FOSS](https://img.shields.io/badge/FOSS-Zero%20Proprietary%20SDKs-1F6FEB)
 
@@ -157,4 +158,12 @@ Contributions, security/privacy audits, code reviews, and bug reports are welcom
 
 ## License
 
-Add your preferred open-source license (e.g., **GPL-3.0-or-later** or **Apache-2.0**) in a `LICENSE` file before publishing to GitHub and submitting to F-Droid.
+SageDose is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License** as published by the Free Software Foundation, either **version 3 of the License, or (at your option) any later version** (`GPL-3.0-or-later`).
+
+See [`LICENSE`](LICENSE) for the full GNU GPL v3.0 license text.
+
+### Third-Party Notices & Bundled Fonts
+- Bundled typefaces (**Fraunces** and **Plus Jakarta Sans**) are licensed under the **SIL Open Font License, Version 1.1 (`OFL-1.1`)**.
+- Runtime libraries (AndroidX, Kotlin & Coroutines, Moshi) are licensed under the **Apache License, Version 2.0 (`Apache-2.0`)**.
+
+See [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) and [`app/src/main/assets/OFL-1.1.txt`](app/src/main/assets/OFL-1.1.txt) for the exact, unmodified SIL OFL-1.1 license text and copyright notices.
