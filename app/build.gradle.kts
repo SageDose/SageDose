@@ -12,8 +12,8 @@ android {
     applicationId = "com.aistudio.sagedose.krmvqp"
     minSdk = 29
     targetSdk = 36
-    versionCode = 9
-    versionName = "9.0"
+    versionCode = 10
+    versionName = "10.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -87,7 +87,9 @@ dependencies {
   implementation(libs.androidx.room.runtime)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
+  implementation(libs.kotlinx.coroutines.play.services)
   implementation(libs.moshi.kotlin)
+  implementation(libs.play.services.wearable)
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)

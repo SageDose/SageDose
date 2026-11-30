@@ -28,5 +28,11 @@
     public static ** valueOf(java.lang.String);
 }
 
+# Wear OS Sync Moshi DTOs and KSP-generated JsonAdapters
+-keep class com.example.wear.*JsonAdapter {
+    public <init>(com.squareup.moshi.Moshi);
+}
+-keep class com.example.wear.Wear* { *; }
+
 # Kotlin Metadata (used by Moshi KotlinJsonAdapterFactory fallback)
 -keep class kotlin.Metadata { *; }

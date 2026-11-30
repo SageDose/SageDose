@@ -7,6 +7,7 @@ import com.example.data.repository.MedicationRepository
 import com.example.export.ReportExporter
 import com.example.notifications.NotificationHelper
 import com.example.notifications.ReminderScheduler
+import com.example.wear.PhoneWearSyncManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -44,6 +45,7 @@ class SageDoseApp : Application() {
             ReportExporter.pruneStaleCachedReports(this@SageDoseApp)
             val prefs = preferencesRepository.getSnapshot()
             NotificationHelper.ensureChannels(this@SageDoseApp, prefs)
+            PhoneWearSyncManager.pushSnapshotNow(this@SageDoseApp)
         }
     }
 }

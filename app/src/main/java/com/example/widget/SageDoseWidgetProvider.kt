@@ -16,6 +16,7 @@ import com.example.SageDoseApp
 import com.example.data.model.IntakeStatus
 import com.example.notifications.NotificationHelper
 import com.example.util.DateTimeFormatters
+import com.example.wear.PhoneWearSyncManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -142,6 +143,9 @@ object SageDoseWidgetUpdater {
 
     fun refreshAll(context: Context) {
         val appContext = context.applicationContext
+        // Always push latest state to paired Wear OS watch companion even if no home widget is pinned
+        PhoneWearSyncManager.pushSnapshotAsync(appContext)
+
         val manager = AppWidgetManager.getInstance(appContext)
         val ids = manager.getAppWidgetIds(ComponentName(appContext, SageDoseWidgetProvider::class.java))
         if (ids.isEmpty()) return

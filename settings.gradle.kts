@@ -24,4 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "SageDose"
 
-include(":app")
+include(":app", ":wear")
