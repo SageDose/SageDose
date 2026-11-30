@@ -2,7 +2,7 @@
 
 **A 100% local-first, privacy-respecting Android medication tracker built for real-world dosing, anti-conditioning reminders, and F-Droid distribution.**
 
-![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024--36)-3DDC84?logo=android&logoColor=white)
+![Android](https://img.shields.io/badge/Android-10%2B%20(API%2029--36)-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
 ![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)
 ![Architecture](https://img.shields.io/badge/Storage-100%25%20Local%20Room%20SQLite-2E6B4E)
@@ -25,7 +25,7 @@ Most medication reminder apps assume rigid schedules, single fixed pills, cloud 
 
 - **Anti-Conditioning Randomized Windows (±5 to ±30 min):** Instead of firing at the exact same minute every day (causing alarm fatigue and automatic dismissal), SageDose rolls a fresh cryptographically random trigger timestamp inside your chosen safe window each day.
 - **Real-World Flexible Dosing:** Supports dose ranges (e.g., `10–20 mg` or `1–2 puffs`), splittable half-tablet increments (`½`, `1`, `1½`, `2` tabs), strength-to-unit conversion (e.g., `10 mg/tablet`), Rescue vs. Controller inhaler roles, and unscheduled PRN / extra booster doses.
-- **Dynamic Condition-Aware Check-Ins:** Tag any medication with one or more built-in or custom conditions. Check-in prompts automatically adapt their relief/response chips and trigger tags (e.g., *Breathing Clear*, *Wheeze Eased*, *Pollen*, *Exercise*, *Cold Air* for Asthma vs. *Steady Focus*, *Smooth*, *Rebound* for ADHD).
+- **Dynamic Condition-Aware Check-Ins:** Tag any medication with one or more built-in or custom conditions. Check-in prompts automatically adapt their relief/response chips and trigger tags (e.g., *Breathing Clear*, *Wheeze Eased*, *Pollen / Allergens*, *Exercise*, *Cold Air* for Asthma vs. *Steady Focus*, *Smooth*, *Rebound / Crash* for ADHD).
 - **Shame-Free Adherence Tracking:** Highlights gentle 14-day momentum alongside a 30-day heatmap and a post-midnight **"Catch up on Yesterday"** banner—without guilt-tripping reset banners.
 - **100% Local-First & F-Droid Ready:** Zero accounts, zero cloud sync, zero analytics, zero ads, and zero proprietary Google Play Services / Firebase dependencies. Your health history stays on your device.
 
@@ -38,7 +38,7 @@ Most medication reminder apps assume rigid schedules, single fixed pills, cloud 
 - **Android 12+ / 14+ Permission Flow:** Checks `AlarmManager.canScheduleExactAlarms()`, surfaces an in-app onboarding banner and Settings status indicator linking to `Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM`, and falls back gracefully to `setAndAllowWhileIdle()` if denied.
 - **Self-Healing Rescheduling:** A `BroadcastReceiver` listens for `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, `TIMEZONE_CHANGED`, and `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` to recalculate and re-arm all pending schedules, active user delays, and low-supply checks directly from Room.
 - **Actionable Sticky Notifications & Repeat Nudges:** Notifications support **Take** (or **Take...** Quick-Dose-Picker for variable/half-step meds), **Delay...**, and **Skip / Not Needed**, plus configurable repeat nudges (`Off`, `10m`, `15m`, `30m`). A `deleteIntent` handler automatically queues a repeat nudge if a notification is swiped away without acting.
-- **Custom Notification Sounds:** Preview and bind any system notification tone (or Silent/Vibrate) using versioned notification channels so Android 8+ applies sound changes immediately.
+- **Custom Notification Sounds:** Preview and bind any system notification tone (or Silent/Vibrate) using versioned notification channels so sound changes apply immediately.
 
 ### Dosing Safety & Supply Forecasting
 - **Double-Dose Safety Guard:** Configurable cooldown (`Off`, `2h`, `3h`, `4h`) evaluated strictly on UTC epoch millisecond deltas—immune to DST shifts and timezone travel—to prevent accidental double-dosing while allowing edits to the same slot.
@@ -49,7 +49,7 @@ Most medication reminder apps assume rigid schedules, single fixed pills, cloud 
 
 ### History, Doctor Reports & Portable Backups
 - **30-Day Adherence Dashboard:** Interactive heatmap, day-by-day log inspector, retroactive missed-dose logging, and filtering by **condition tag** or **medication**.
-- **On-Device Clinical Reports (PDF & CSV):** Generates structured clinician-ready reports using Android's native `PdfDocument` API (7d, 30d, 90d, or All Time, optionally scoped to a single condition) with adherence metrics, dosage adjustments, response/trigger check-ins, and refill forecasts—exportable via Storage Access Framework (SAF) or Android Share Sheet.
+- **On-Device Clinical Reports (PDF & CSV):** Generates structured clinician-ready reports using Android's native `PdfDocument` API (30d, 90d, or All Time, optionally scoped to a single condition) with adherence metrics, dosage adjustments, response/trigger check-ins, and refill forecasts—exportable via Storage Access Framework (SAF) or Android Share Sheet.
 - **Versioned JSON Backup & Restore (Schema v4):** Export and restore all medications, schedules, intake logs (including UTC epoch millis + local zone offsets), dosage adjustments, custom condition profiles, and app preferences (theme, custom palette, refill timing, and reminder settings) to transfer between phones without cloud servers. Backward-compatible with v1–v3 backups; safely rejects unsupported future schema versions.
 
 ### Personalization & Adaptive Material 3 UI
@@ -124,7 +124,7 @@ app/src/main/java/com/example/
 
 ### Prerequisites
 - **JDK 11+**
-- **Android SDK** with Platform 36 (`compileSdk = 36`, `minSdk = 24`, `targetSdk = 36`)
+- **Android SDK** with Platform 36 (`compileSdk = 36`, `minSdk = 29`, `targetSdk = 36`)
 - **Gradle** (or Android Studio)
 
 ### Build Debug APK

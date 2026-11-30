@@ -89,7 +89,6 @@ object NotificationHelper {
     }
 
     fun ensureChannels(context: Context, prefs: UserPreferences) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         // Ensure refill channel
@@ -111,7 +110,7 @@ object NotificationHelper {
     }
 
     /**
-     * Android 8+ caches channel sounds permanently per channel ID.
+     * Android caches notification channel sounds permanently per channel ID.
      * Creating a fresh versioned channel ID guarantees the newly picked sound plays immediately.
      */
     fun rotateDoseReminderChannel(
@@ -120,18 +119,15 @@ object NotificationHelper {
         soundUriString: String
     ): String {
         val newChannelId = "${CHANNEL_PREFIX}${System.currentTimeMillis()}"
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            createDoseChannel(context, newChannelId, soundUriString)
-            if (previousChannelId.startsWith(CHANNEL_PREFIX) && previousChannelId != newChannelId) {
-                runCatching { manager.deleteNotificationChannel(previousChannelId) }
-            }
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        createDoseChannel(context, newChannelId, soundUriString)
+        if (previousChannelId.startsWith(CHANNEL_PREFIX) && previousChannelId != newChannelId) {
+            runCatching { manager.deleteNotificationChannel(previousChannelId) }
         }
         return newChannelId
     }
 
     private fun createDoseChannel(context: Context, channelId: String, soundUriString: String) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channel = NotificationChannel(
             channelId,
@@ -333,16 +329,6 @@ object NotificationHelper {
             .addAction(0, takeLabel, markTakenPending)
             .addAction(0, "Delay...", delayPending)
             .addAction(0, skipLabel, skipPending)
-
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            when {
-                prefs.soundUri == UserPreferences.SOUND_SILENT -> builder.setSound(null)
-                prefs.soundUri.isBlank() -> builder.setSound(
-                    RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                )
-                else -> builder.setSound(prefs.soundUri.toUri())
-            }
-        }
 
         notifySafely(context, notificationId, builder.build())
     }

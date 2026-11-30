@@ -10,7 +10,7 @@ android {
 
   defaultConfig {
     applicationId = "com.aistudio.sagedose.krmvqp"
-    minSdk = 24
+    minSdk = 29
     targetSdk = 36
     versionCode = 7
     versionName = "7.0"
