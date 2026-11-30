@@ -1,13 +1,17 @@
 package com.example.export
 
+import com.example.data.local.UserPreferences
+import com.example.data.model.AppColorPalette
 import com.example.data.model.ConditionProfileEntity
 import com.example.data.model.DosageAdjustmentEntity
+import com.example.data.model.HeadingStyle
 import com.example.data.model.IntakeLogEntity
 import com.example.data.model.IntakeStatus
 import com.example.data.model.MedicationEntity
 import com.example.data.model.MedicationForm
 import com.example.data.model.MedicationRole
 import com.example.data.model.MedicationScheduleEntity
+import com.example.data.model.ThemeMode
 import com.example.data.repository.FullDataSnapshot
 import com.example.util.DateTimeFormatters
 import com.squareup.moshi.JsonClass
@@ -96,6 +100,26 @@ data class BackupDosageAdjustmentDto(
 )
 
 @JsonClass(generateAdapter = true)
+data class BackupPreferencesDto(
+    val themeMode: String = ThemeMode.SYSTEM.name,
+    val colorPalette: String = AppColorPalette.BOTANICAL_SAGE.name,
+    val useDynamicColor: Boolean = false,
+    val amoledDark: Boolean = false,
+    val headingStyle: String = HeadingStyle.EDITORIAL.name,
+    val customPrimaryArgb: Int = UserPreferences.DEFAULT_CUSTOM_PRIMARY_ARGB,
+    val customSecondaryArgb: Int = UserPreferences.DEFAULT_CUSTOM_SECONDARY_ARGB,
+    val customTertiaryArgb: Int = UserPreferences.DEFAULT_CUSTOM_TERTIARY_ARGB,
+    val soundUri: String = "",
+    val soundTitle: String = "System Default",
+    val refillAlertHour: Int = 9,
+    val refillAlertMinute: Int = 0,
+    val showExactRandomizedTime: Boolean = false,
+    val stickyRemindersEnabled: Boolean = true,
+    val repeatNudgeMinutes: Int = 15,
+    val doubleDoseGuardMinutes: Int = 180
+)
+
+@JsonClass(generateAdapter = true)
 data class SageDoseBackupPayload(
     val schemaVersion: Int = BackupManager.CURRENT_SCHEMA_VERSION,
     val appName: String = "SageDose",
@@ -104,7 +128,8 @@ data class SageDoseBackupPayload(
     val schedules: List<BackupScheduleDto> = emptyList(),
     val intakeLogs: List<BackupIntakeLogDto> = emptyList(),
     val dosageAdjustments: List<BackupDosageAdjustmentDto> = emptyList(),
-    val conditionProfiles: List<BackupConditionProfileDto> = emptyList()
+    val conditionProfiles: List<BackupConditionProfileDto> = emptyList(),
+    val preferences: BackupPreferencesDto? = null
 )
 
 data class ParsedBackupPreview(
@@ -114,12 +139,13 @@ data class ParsedBackupPreview(
     val intakeLogCount: Int,
     val dosageAdjustmentCount: Int,
     val conditionProfileCount: Int = 0,
-    val snapshot: FullDataSnapshot
+    val snapshot: FullDataSnapshot,
+    val restoredPreferences: UserPreferences? = null
 )
 
 object BackupManager {
 
-    const val CURRENT_SCHEMA_VERSION: Int = 3
+    const val CURRENT_SCHEMA_VERSION: Int = 4
 
     private val moshi: Moshi = Moshi.Builder()
         .addLast(KotlinJsonAdapterFactory())
@@ -127,7 +153,11 @@ object BackupManager {
 
     private val adapter = moshi.adapter(SageDoseBackupPayload::class.java).indent("  ")
 
-    fun writeBackup(outputStream: OutputStream, snapshot: FullDataSnapshot) {
+    fun writeBackup(
+        outputStream: OutputStream,
+        snapshot: FullDataSnapshot,
+        preferences: UserPreferences? = null
+    ) {
         val payload = SageDoseBackupPayload(
             schemaVersion = CURRENT_SCHEMA_VERSION,
             exportedAtMillis = System.currentTimeMillis(),
@@ -207,6 +237,26 @@ object BackupManager {
                     triggerTagsCsv = it.triggerTagsCsv,
                     isBuiltIn = it.isBuiltIn,
                     sortOrder = it.sortOrder
+                )
+            },
+            preferences = preferences?.let { prefs ->
+                BackupPreferencesDto(
+                    themeMode = prefs.themeMode.name,
+                    colorPalette = prefs.colorPalette.name,
+                    useDynamicColor = prefs.useDynamicColor,
+                    amoledDark = prefs.amoledDark,
+                    headingStyle = prefs.headingStyle.name,
+                    customPrimaryArgb = prefs.customPrimaryArgb,
+                    customSecondaryArgb = prefs.customSecondaryArgb,
+                    customTertiaryArgb = prefs.customTertiaryArgb,
+                    soundUri = prefs.soundUri,
+                    soundTitle = prefs.soundTitle,
+                    refillAlertHour = prefs.refillAlertHour,
+                    refillAlertMinute = prefs.refillAlertMinute,
+                    showExactRandomizedTime = prefs.showExactRandomizedTime,
+                    stickyRemindersEnabled = prefs.stickyRemindersEnabled,
+                    repeatNudgeMinutes = prefs.repeatNudgeMinutes,
+                    doubleDoseGuardMinutes = prefs.doubleDoseGuardMinutes
                 )
             }
         )
@@ -318,6 +368,33 @@ object BackupManager {
                     )
                 }
 
+            val restoredPreferences = payload.preferences?.let { dto ->
+                UserPreferences(
+                    themeMode = runCatching { ThemeMode.valueOf(dto.themeMode) }
+                        .getOrDefault(ThemeMode.SYSTEM),
+                    colorPalette = runCatching { AppColorPalette.valueOf(dto.colorPalette) }
+                        .getOrDefault(AppColorPalette.BOTANICAL_SAGE),
+                    useDynamicColor = dto.useDynamicColor,
+                    amoledDark = dto.amoledDark,
+                    headingStyle = runCatching { HeadingStyle.valueOf(dto.headingStyle) }
+                        .getOrDefault(HeadingStyle.EDITORIAL),
+                    customPrimaryArgb = dto.customPrimaryArgb or 0xFF000000.toInt(),
+                    customSecondaryArgb = dto.customSecondaryArgb or 0xFF000000.toInt(),
+                    customTertiaryArgb = dto.customTertiaryArgb or 0xFF000000.toInt(),
+                    soundUri = dto.soundUri,
+                    soundTitle = dto.soundTitle.ifBlank {
+                        if (dto.soundUri == UserPreferences.SOUND_SILENT) "Silent (Vibrate Only)" else "System Default"
+                    },
+                    activeChannelId = UserPreferences.DEFAULT_REMINDER_CHANNEL_ID,
+                    refillAlertHour = dto.refillAlertHour.coerceIn(0, 23),
+                    refillAlertMinute = dto.refillAlertMinute.coerceIn(0, 59),
+                    showExactRandomizedTime = dto.showExactRandomizedTime,
+                    stickyRemindersEnabled = dto.stickyRemindersEnabled,
+                    repeatNudgeMinutes = dto.repeatNudgeMinutes.coerceIn(0, 120),
+                    doubleDoseGuardMinutes = dto.doubleDoseGuardMinutes.coerceIn(0, 720)
+                )
+            }
+
             ParsedBackupPreview(
                 exportedAtMillis = payload.exportedAtMillis,
                 medicationCount = medications.size,
@@ -331,7 +408,8 @@ object BackupManager {
                     intakeLogs = logs,
                     dosageAdjustments = adjustments,
                     conditionProfiles = conditions
-                )
+                ),
+                restoredPreferences = restoredPreferences
             )
         }
     }

@@ -36,7 +36,7 @@ Most medication reminder apps assume rigid schedules, single fixed pills, cloud 
 ### Bulletproof Android 14+ Reminders
 - **Exact `AlarmManager` Scheduling:** Uses `AlarmManager.setExactAndAllowWhileIdle()` directly (never `WorkManager`) so pre-calculated randomized reminder timestamps fire reliably even in Doze mode.
 - **Android 12+ / 14+ Permission Flow:** Checks `AlarmManager.canScheduleExactAlarms()`, surfaces an in-app onboarding banner and Settings status indicator linking to `Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM`, and falls back gracefully to `setAndAllowWhileIdle()` if denied.
-- **Self-Healing Rescheduling:** A `BroadcastReceiver` listens for `BOOT_COMPLETED`, `LOCKED_BOOT_COMPLETED`, `TIME_SET`, `TIMEZONE_CHANGED`, and `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` to recalculate and re-arm all pending schedules, active user delays, and low-supply checks directly from Room.
+- **Self-Healing Rescheduling:** A `BroadcastReceiver` listens for `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, `TIMEZONE_CHANGED`, and `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` to recalculate and re-arm all pending schedules, active user delays, and low-supply checks directly from Room.
 - **Actionable Sticky Notifications & Repeat Nudges:** Notifications support **Take** (or **Take...** Quick-Dose-Picker for variable/half-step meds), **Delay...**, and **Skip / Not Needed**, plus configurable repeat nudges (`Off`, `10m`, `15m`, `30m`). A `deleteIntent` handler automatically queues a repeat nudge if a notification is swiped away without acting.
 - **Custom Notification Sounds:** Preview and bind any system notification tone (or Silent/Vibrate) using versioned notification channels so Android 8+ applies sound changes immediately.
 
@@ -50,7 +50,7 @@ Most medication reminder apps assume rigid schedules, single fixed pills, cloud 
 ### History, Doctor Reports & Portable Backups
 - **30-Day Adherence Dashboard:** Interactive heatmap, day-by-day log inspector, retroactive missed-dose logging, and filtering by **condition tag** or **medication**.
 - **On-Device Clinical Reports (PDF & CSV):** Generates structured clinician-ready reports using Android's native `PdfDocument` API (7d, 30d, 90d, or All Time, optionally scoped to a single condition) with adherence metrics, dosage adjustments, response/trigger check-ins, and refill forecasts—exportable via Storage Access Framework (SAF) or Android Share Sheet.
-- **Versioned JSON Backup & Restore (Schema v3):** Export and restore all medications, schedules, intake logs (including UTC epoch millis + local zone offsets), dosage adjustments, and custom condition profiles to transfer between phones without cloud servers. Backward-compatible with v1 and v2 backups; safely rejects unsupported future schema versions.
+- **Versioned JSON Backup & Restore (Schema v4):** Export and restore all medications, schedules, intake logs (including UTC epoch millis + local zone offsets), dosage adjustments, custom condition profiles, and app preferences (theme, custom palette, refill timing, and reminder settings) to transfer between phones without cloud servers. Backward-compatible with v1–v3 backups; safely rejects unsupported future schema versions.
 
 ### Personalization & Adaptive Material 3 UI
 - **6 Curated Palettes + Custom 3-Color Studio:** Botanical Sage, Coastal Mist, Lavender Dusk, Terracotta Sun, Nordic Slate, Rose Quartz, plus a custom Primary/Secondary/Tertiary palette builder with automatic harmony suggestions.
@@ -86,7 +86,7 @@ app/src/main/java/com/example/
 │   ├── DoubleDoseGuard.kt        # Pure domain: UTC epoch delta safety cooldown evaluator
 │   └── YesterdayCatchUpEvaluator.kt # Pure domain: timezone/DST-safe midnight rollover queue
 ├── export/
-│   ├── BackupManager.kt          # Versioned JSON backup/restore (schemaVersion = 3)
+│   ├── BackupManager.kt          # Versioned JSON backup/restore (schemaVersion = 4)
 │   └── ReportExporter.kt         # Native Android PdfDocument & CSV doctor report generator
 ├── notifications/
 │   ├── ReminderScheduler.kt      # AlarmManager exact/fallback scheduling & jitter calculator
@@ -148,7 +148,7 @@ The JVM unit test suite (`SageDoseLogicUnitTest.kt` and `SageDoseReliabilityUnit
 - DST Spring-Forward (23h day) & Fall-Back (25h day) alarm timing, calendar day math, and UTC double-dose guard deltas
 - Cross-timezone travel (`America/New_York` ↔ `Asia/Tokyo`) zone offset tracking and midnight rollover catch-up
 - Half-tablet, variable-range, and unscheduled rescue inhaler refill burn-rate forecasting
-- Condition tag resolution, slot matching after edits, custom palette generation, and versioned JSON backup/restore (v1, v2, v3, and unsupported future version rejection)
+- Condition tag resolution, slot matching after edits, custom palette generation, and versioned JSON backup/restore (v1–v4 including preferences, plus unsupported future version rejection)
 
 ---
 

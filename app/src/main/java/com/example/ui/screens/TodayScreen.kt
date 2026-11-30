@@ -149,7 +149,7 @@ fun TodayScreen(
         item(key = "header") {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = DateTimeFormatters.formatFullDateHeader(),
+                    text = "${stringResource(R.string.today_title)} • ${DateTimeFormatters.formatFullDateHeader()}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )

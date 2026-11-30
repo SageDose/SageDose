@@ -44,8 +44,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.data.model.ConditionProfileEntity
 import com.example.data.model.ConditionTagResolver
 import com.example.data.model.IntakeStatus
@@ -102,7 +104,7 @@ fun AdjustDosageDialog(
         shape = RoundedCornerShape(24.dp),
         title = {
             Text(
-                text = "Adjust Dosage",
+                text = stringResource(R.string.meds_adjust_dosage),
                 style = MaterialTheme.typography.headlineSmall
             )
         },
@@ -273,12 +275,12 @@ fun AdjustDosageDialog(
                 },
                 modifier = Modifier.testTag("confirm_adjust_dosage_button")
             ) {
-                Text("Save Adjustment")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )
@@ -303,7 +305,7 @@ fun QuickRefillDialog(
         shape = RoundedCornerShape(24.dp),
         title = {
             Text(
-                text = if (isPuffBased) "Log New Inhaler / Refill" else "Log Refill",
+                text = if (isPuffBased) "Log New Inhaler / Refill" else stringResource(R.string.meds_log_refill),
                 style = MaterialTheme.typography.headlineSmall
             )
         },
@@ -365,7 +367,7 @@ fun QuickRefillDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )
@@ -396,7 +398,7 @@ fun ExportReportDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(24.dp),
         title = {
-            Text("Export Doctor Report", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.history_export_report), style = MaterialTheme.typography.headlineSmall)
         },
         text = {
             Column(
@@ -513,7 +515,7 @@ fun ExportReportDialog(
         confirmButton = {},
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close")
+                Text(stringResource(R.string.action_close))
             }
         }
     )
@@ -554,10 +556,17 @@ fun ImportBackupConfirmDialog(
                         if (preview.conditionProfileCount > 0) {
                             Text("• ${preview.conditionProfileCount} condition profiles", style = MaterialTheme.typography.bodySmall)
                         }
+                        if (preview.restoredPreferences != null) {
+                            Text("• Appearance, palette & reminder preferences", style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
                 Text(
-                    text = "Restoring replaces current local records on this device and re-arms your randomized reminders.",
+                    text = if (preview.restoredPreferences != null) {
+                        "Restoring replaces current local records and app preferences on this device, then re-arms your randomized reminders."
+                    } else {
+                        "Restoring replaces current local records on this device and re-arms your randomized reminders."
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -573,7 +582,7 @@ fun ImportBackupConfirmDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )
@@ -607,7 +616,7 @@ fun DeleteMedicationConfirmDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )

@@ -190,18 +190,6 @@ class NotificationActionReceiver : BroadcastReceiver() {
                         }
                     }
 
-                    NotificationHelper.ACTION_SNOOZE -> {
-                        if (medicationId > 0 && scheduleId > 0) {
-                            app.reminderScheduler.scheduleDelayedDose(
-                                medicationId = medicationId,
-                                scheduleId = scheduleId,
-                                scheduledHour = scheduledHour,
-                                scheduledMinute = scheduledMinute,
-                                delayMinutes = 15
-                            )
-                        }
-                    }
-
                     NotificationHelper.ACTION_DISMISSED -> {
                         if (medicationId > 0 && scheduleId > 0) {
                             val dao = app.database.sageDoseDao()
@@ -248,7 +236,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
         val isExactAlarmStateChange = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             action == AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
         val isSupportedAction = action == Intent.ACTION_BOOT_COMPLETED ||
-            action == Intent.ACTION_LOCKED_BOOT_COMPLETED ||
+            action == Intent.ACTION_MY_PACKAGE_REPLACED ||
             action == Intent.ACTION_TIME_CHANGED ||
             action == Intent.ACTION_TIMEZONE_CHANGED ||
             isExactAlarmStateChange

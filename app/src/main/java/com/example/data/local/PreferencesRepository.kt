@@ -185,4 +185,32 @@ class PreferencesRepository(private val context: Context) {
             prefs[Keys.DOUBLE_DOSE_GUARD_MINUTES] = minutes.coerceAtLeast(0)
         }
     }
+
+    /**
+     * Atomically restores appearance, custom palette, refill timing, reminder behavior,
+     * and validated notification sound settings from a Backup v4 payload.
+     */
+    suspend fun restorePreferences(restored: UserPreferences) {
+        context.sageDoseDataStore.edit { prefs ->
+            prefs[Keys.THEME_MODE] = restored.themeMode.name
+            prefs[Keys.COLOR_PALETTE] = restored.colorPalette.name
+            prefs[Keys.USE_DYNAMIC_COLOR] = restored.useDynamicColor
+            prefs[Keys.AMOLED_DARK] = restored.amoledDark
+            prefs[Keys.HEADING_STYLE] = restored.headingStyle.name
+            prefs[Keys.CUSTOM_PRIMARY_ARGB] = restored.customPrimaryArgb or 0xFF000000.toInt()
+            prefs[Keys.CUSTOM_SECONDARY_ARGB] = restored.customSecondaryArgb or 0xFF000000.toInt()
+            prefs[Keys.CUSTOM_TERTIARY_ARGB] = restored.customTertiaryArgb or 0xFF000000.toInt()
+            prefs[Keys.SOUND_URI] = restored.soundUri
+            prefs[Keys.SOUND_TITLE] = restored.soundTitle.ifBlank { "System Default" }
+            prefs[Keys.ACTIVE_CHANNEL_ID] = restored.activeChannelId.ifBlank {
+                UserPreferences.DEFAULT_REMINDER_CHANNEL_ID
+            }
+            prefs[Keys.REFILL_ALERT_HOUR] = restored.refillAlertHour.coerceIn(0, 23)
+            prefs[Keys.REFILL_ALERT_MINUTE] = restored.refillAlertMinute.coerceIn(0, 59)
+            prefs[Keys.SHOW_EXACT_RANDOM_TIME] = restored.showExactRandomizedTime
+            prefs[Keys.STICKY_REMINDERS_ENABLED] = restored.stickyRemindersEnabled
+            prefs[Keys.REPEAT_NUDGE_MINUTES] = restored.repeatNudgeMinutes.coerceIn(0, 120)
+            prefs[Keys.DOUBLE_DOSE_GUARD_MINUTES] = restored.doubleDoseGuardMinutes.coerceIn(0, 720)
+        }
+    }
 }

@@ -47,12 +47,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.annotation.StringRes
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.R
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -103,16 +106,16 @@ const val ROUTE_SETTINGS = "settings"
 
 private data class NavDestinationItem(
     val route: String,
-    val label: String,
+    @StringRes val labelRes: Int,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector
 )
 
 private val NavDestinations = listOf(
-    NavDestinationItem(ROUTE_TODAY, "Today", Icons.Rounded.Today, Icons.Outlined.Today),
-    NavDestinationItem(ROUTE_MEDS, "Meds", Icons.Rounded.Medication, Icons.Outlined.Medication),
-    NavDestinationItem(ROUTE_HISTORY, "History", Icons.Rounded.BarChart, Icons.Outlined.BarChart),
-    NavDestinationItem(ROUTE_SETTINGS, "Settings", Icons.Rounded.Settings, Icons.Outlined.Settings)
+    NavDestinationItem(ROUTE_TODAY, R.string.nav_today, Icons.Rounded.Today, Icons.Outlined.Today),
+    NavDestinationItem(ROUTE_MEDS, R.string.nav_meds, Icons.Rounded.Medication, Icons.Outlined.Medication),
+    NavDestinationItem(ROUTE_HISTORY, R.string.nav_history, Icons.Rounded.BarChart, Icons.Outlined.BarChart),
+    NavDestinationItem(ROUTE_SETTINGS, R.string.nav_settings, Icons.Rounded.Settings, Icons.Outlined.Settings)
 )
 
 @Composable
@@ -180,7 +183,6 @@ fun SageDoseRoot(viewModel: SageDoseViewModel) {
 
     // Pending SAF export selection
     var pendingExportRange by remember { mutableStateOf(ReportRange.LAST_30_DAYS) }
-    var pendingExportFormat by remember { mutableStateOf(ReportFormat.PDF) }
     var pendingExportConditionKey by remember { mutableStateOf<String?>(null) }
 
     val createPdfLauncher = rememberLauncherForActivityResult(
@@ -220,7 +222,7 @@ fun SageDoseRoot(viewModel: SageDoseViewModel) {
         val undoEvent = state.pendingUndo ?: return@LaunchedEffect
         val result = snackbarHostState.showSnackbar(
             message = undoEvent.message,
-            actionLabel = "Undo",
+            actionLabel = context.getString(R.string.action_undo),
             duration = SnackbarDuration.Short
         )
         if (result == SnackbarResult.ActionPerformed) {
@@ -278,16 +280,17 @@ fun SageDoseRoot(viewModel: SageDoseViewModel) {
                     ) {
                         NavDestinations.forEach { dest ->
                             val selected = currentRoute == dest.route
+                            val destLabel = stringResource(dest.labelRes)
                             NavigationBarItem(
                                 selected = selected,
                                 onClick = { navigateTo(dest.route) },
                                 icon = {
                                     Icon(
                                         imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                        contentDescription = dest.label
+                                        contentDescription = destLabel
                                     )
                                 },
-                                label = { Text(dest.label) },
+                                label = { Text(destLabel) },
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                     selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -312,16 +315,17 @@ fun SageDoseRoot(viewModel: SageDoseViewModel) {
                     ) {
                         NavDestinations.forEach { dest ->
                             val selected = currentRoute == dest.route
+                            val destLabel = stringResource(dest.labelRes)
                             NavigationRailItem(
                                 selected = selected,
                                 onClick = { navigateTo(dest.route) },
                                 icon = {
                                     Icon(
                                         imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                        contentDescription = dest.label
+                                        contentDescription = destLabel
                                     )
                                 },
-                                label = { Text(dest.label) },
+                                label = { Text(destLabel) },
                                 colors = NavigationRailItemDefaults.colors(
                                     selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                     selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -556,7 +560,6 @@ fun SageDoseRoot(viewModel: SageDoseViewModel) {
             onDismiss = { showExportDialog = false },
             onSaveToFiles = { range, format, conditionKey ->
                 pendingExportRange = range
-                pendingExportFormat = format
                 pendingExportConditionKey = conditionKey
                 showExportDialog = false
                 val condName = conditionKey?.let { key ->

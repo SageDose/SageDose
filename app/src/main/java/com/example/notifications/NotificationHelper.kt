@@ -1,6 +1,7 @@
 package com.example.notifications
 
 import android.Manifest
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -9,11 +10,11 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.RingtoneManager
-import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import com.example.MainActivity
 import com.example.R
 import com.example.data.local.UserPreferences
@@ -31,7 +32,6 @@ object NotificationHelper {
 
     const val ACTION_MARK_TAKEN = "com.example.action.MARK_TAKEN"
     const val ACTION_SKIP = "com.example.action.SKIP"
-    const val ACTION_SNOOZE = "com.example.action.SNOOZE"
     const val ACTION_DISMISSED = "com.example.action.DISMISSED"
 
     const val EXTRA_MEDICATION_ID = "extra_medication_id"
@@ -69,6 +69,22 @@ object NotificationHelper {
             ) == PackageManager.PERMISSION_GRANTED
         } else {
             true
+        }
+    }
+
+    private fun notifySafely(context: Context, notificationId: Int, notification: Notification) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        try {
+            NotificationManagerCompat.from(context).notify(notificationId, notification)
+        } catch (_: SecurityException) {
+            // Permission was revoked between check and dispatch; fail gracefully without crashing.
         }
     }
 
@@ -134,7 +150,7 @@ object NotificationHelper {
                     RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
                     audioAttrs
                 )
-                else -> setSound(Uri.parse(soundUriString), audioAttrs)
+                else -> setSound(soundUriString.toUri(), audioAttrs)
             }
         }
         manager.createNotificationChannel(channel)
@@ -304,7 +320,7 @@ object NotificationHelper {
         }
 
         val builder = NotificationCompat.Builder(context, prefs.activeChannelId)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification_sagedose)
             .setContentTitle(title)
             .setContentText(shortBody)
             .setStyle(NotificationCompat.BigTextStyle().bigText(fullBody))
@@ -324,13 +340,11 @@ object NotificationHelper {
                 prefs.soundUri.isBlank() -> builder.setSound(
                     RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
                 )
-                else -> builder.setSound(Uri.parse(prefs.soundUri))
+                else -> builder.setSound(prefs.soundUri.toUri())
             }
         }
 
-        runCatching {
-            NotificationManagerCompat.from(context).notify(notificationId, builder.build())
-        }
+        notifySafely(context, notificationId, builder.build())
     }
 
     fun showRefillAlertNotification(
@@ -374,7 +388,7 @@ object NotificationHelper {
         val body = "$medicationName is running low: $remainingStr $supplyUnitLabel remaining ($daysText).$runOutSuffix Open SageDose to log your refill or count check."
 
         val notification = NotificationCompat.Builder(context, REFILL_CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification_sagedose)
             .setContentTitle("Refill Reminder • $medicationName")
             .setContentText("$remainingStr $supplyUnitLabel left ($daysText)")
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -383,9 +397,7 @@ object NotificationHelper {
             .setContentIntent(contentPendingIntent)
             .build()
 
-        runCatching {
-            NotificationManagerCompat.from(context).notify(notificationId, notification)
-        }
+        notifySafely(context, notificationId, notification)
     }
 
     fun sendTestReminder(context: Context, prefs: UserPreferences) {
@@ -402,7 +414,7 @@ object NotificationHelper {
         )
 
         val notification = NotificationCompat.Builder(context, prefs.activeChannelId)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification_sagedose)
             .setContentTitle("SageDose • Test Reminder")
             .setContentText("Playing \"${prefs.soundTitle}\" — randomized reminders are ready.")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -410,8 +422,6 @@ object NotificationHelper {
             .setContentIntent(contentPendingIntent)
             .build()
 
-        runCatching {
-            NotificationManagerCompat.from(context).notify(notificationId, notification)
-        }
+        notifySafely(context, notificationId, notification)
     }
 }

@@ -248,7 +248,7 @@ private fun MedicationCabinetCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Edit,
-                        contentDescription = "Edit ${med.name}",
+                        contentDescription = "${stringResource(R.string.action_edit)} ${med.name}",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -258,7 +258,7 @@ private fun MedicationCabinetCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.DeleteOutline,
-                        contentDescription = "Delete ${med.name}",
+                        contentDescription = "${stringResource(R.string.action_delete)} ${med.name}",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

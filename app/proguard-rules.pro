@@ -1,21 +1,32 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# SageDose Release R8 / ProGuard Keep Rules
+# Preserves stacktrace metadata, Moshi JSON backup DTOs/adapters, Room schema entities,
+# and Kotlin reflection/serialization structures when isMinifyEnabled = true.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Preserve readable stacktraces for bug reports
+-keepattributes SourceFile,LineNumberTable,Signature,InnerClasses,EnclosingMethod,RuntimeVisibleAnnotations,*Annotation*
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Moshi KSP-generated JsonAdapters and Backup DTOs (Schema v1–v4)
+-keep class com.example.export.*JsonAdapter {
+    public <init>(com.squareup.moshi.Moshi);
+}
+-keep class com.example.export.Backup*Dto { *; }
+-keep class com.example.export.SageDoseBackupPayload { *; }
+-keepclassmembers class * {
+    @com.squareup.moshi.FromJson <methods>;
+    @com.squareup.moshi.ToJson <methods>;
+}
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Room Database, DAOs, and Entities
+-keep class * extends androidx.room.RoomDatabase
+-keep @androidx.room.Entity class * { *; }
+-keep @androidx.room.Dao interface * { *; }
+-dontwarn androidx.room.paging.**
+
+# Enums serialized by name into Room and JSON backups
+-keepclassmembers enum com.example.data.model.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+# Kotlin Metadata (used by Moshi KotlinJsonAdapterFactory fallback)
+-keep class kotlin.Metadata { *; }

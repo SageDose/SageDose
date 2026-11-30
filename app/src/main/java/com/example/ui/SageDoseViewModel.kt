@@ -5,6 +5,7 @@ import android.content.Intent
 import android.media.Ringtone
 import android.media.RingtoneManager
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.SageDoseApp
@@ -1068,7 +1069,7 @@ class SageDoseViewModel(application: Application) : AndroidViewModel(application
             val uri = if (uriString.isBlank()) {
                 RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             } else {
-                Uri.parse(uriString)
+                uriString.toUri()
             }
             val ringtone = RingtoneManager.getRingtone(app, uri)
             previewRingtone = ringtone
@@ -1207,8 +1208,9 @@ class SageDoseViewModel(application: Application) : AndroidViewModel(application
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val snapshot = repository.getAllSnapshot()
+                    val prefs = prefsRepo.getSnapshot()
                     app.contentResolver.openOutputStream(uri)?.use { stream ->
-                        BackupManager.writeBackup(stream, snapshot)
+                        BackupManager.writeBackup(stream, snapshot, prefs)
                     } ?: error("Unable to open destination file.")
                 }
             }
@@ -1241,10 +1243,56 @@ class SageDoseViewModel(application: Application) : AndroidViewModel(application
         val preview = pendingImportPreview.value ?: return
         pendingImportPreview.value = null
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
+            val restoredPrefsIncluded = withContext(Dispatchers.IO) {
+                val restoredPrefs = preview.restoredPreferences
+                if (restoredPrefs != null) {
+                    val currentPrefs = prefsRepo.getSnapshot()
+                    val (resolvedSoundUri, resolvedSoundTitle) = resolvePortableBackupSound(
+                        soundUri = restoredPrefs.soundUri,
+                        soundTitle = restoredPrefs.soundTitle
+                    )
+                    val channelId = if (resolvedSoundUri != currentPrefs.soundUri) {
+                        NotificationHelper.rotateDoseReminderChannel(
+                            context = app,
+                            previousChannelId = currentPrefs.activeChannelId,
+                            soundUriString = resolvedSoundUri
+                        )
+                    } else {
+                        currentPrefs.activeChannelId
+                    }
+                    val finalPrefs = restoredPrefs.copy(
+                        soundUri = resolvedSoundUri,
+                        soundTitle = resolvedSoundTitle,
+                        activeChannelId = channelId
+                    )
+                    prefsRepo.restorePreferences(finalPrefs)
+                    NotificationHelper.ensureChannels(app, finalPrefs)
+                }
                 repository.replaceAllDataAndReschedule(preview.snapshot)
+                restoredPrefs != null
             }
-            snackbarMessage.value = "Restored ${preview.medicationCount} medications & ${preview.intakeLogCount} logs"
+            snackbarMessage.value = if (restoredPrefsIncluded) {
+                "Restored ${preview.medicationCount} medications, ${preview.intakeLogCount} logs & preferences"
+            } else {
+                "Restored ${preview.medicationCount} medications & ${preview.intakeLogCount} logs"
+            }
+        }
+    }
+
+    private fun resolvePortableBackupSound(soundUri: String, soundTitle: String): Pair<String, String> {
+        if (soundUri == UserPreferences.SOUND_SILENT) {
+            return UserPreferences.SOUND_SILENT to "Silent (Vibrate Only)"
+        }
+        if (soundUri.isBlank()) {
+            return "" to "System Default"
+        }
+        val canResolve = runCatching {
+            RingtoneManager.getRingtone(app, soundUri.toUri()) != null
+        }.getOrDefault(false)
+        return if (canResolve) {
+            soundUri to soundTitle.ifBlank { "Custom Tone" }
+        } else {
+            "" to "System Default"
         }
     }
 

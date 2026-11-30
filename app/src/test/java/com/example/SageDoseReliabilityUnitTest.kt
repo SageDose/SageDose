@@ -1,6 +1,9 @@
 package com.example
 
+import com.example.data.local.UserPreferences
+import com.example.data.model.AppColorPalette
 import com.example.data.model.BuiltInConditions
+import com.example.data.model.HeadingStyle
 import com.example.data.model.IntakeLogEntity
 import com.example.data.model.IntakeStatus
 import com.example.data.model.MedicationEntity
@@ -8,6 +11,7 @@ import com.example.data.model.MedicationForm
 import com.example.data.model.MedicationRole
 import com.example.data.model.MedicationScheduleEntity
 import com.example.data.model.MedicationWithSchedules
+import com.example.data.model.ThemeMode
 import com.example.data.repository.FullDataSnapshot
 import com.example.domain.DoubleDoseGuard
 import com.example.domain.RefillForecastEngine
@@ -17,6 +21,8 @@ import com.example.notifications.ReminderScheduler
 import com.example.util.DateTimeFormatters
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
@@ -394,7 +400,7 @@ class SageDoseReliabilityUnitTest {
     }
 
     @Test
-    fun `versioned JSON backup v3 round-trips zone offsets, reads v2, and rejects unsupported future versions`() {
+    fun `versioned JSON backup v4 round-trips zone offsets and preferences, reads v2-v3, and rejects future versions`() {
         val snapshot = FullDataSnapshot(
             medications = listOf(
                 MedicationEntity(
@@ -442,20 +448,56 @@ class SageDoseReliabilityUnitTest {
             dosageAdjustments = emptyList(),
             conditionProfiles = BuiltInConditions.defaults
         )
+        val originalPrefs = UserPreferences(
+            themeMode = ThemeMode.DARK,
+            colorPalette = AppColorPalette.CUSTOM,
+            useDynamicColor = false,
+            amoledDark = true,
+            headingStyle = HeadingStyle.MODERN,
+            customPrimaryArgb = 0xFF1A6B5C.toInt(),
+            customSecondaryArgb = 0xFF425E75.toInt(),
+            customTertiaryArgb = 0xFFC76B3E.toInt(),
+            soundUri = UserPreferences.SOUND_SILENT,
+            soundTitle = "Silent (Vibrate Only)",
+            refillAlertHour = 19,
+            refillAlertMinute = 30,
+            showExactRandomizedTime = true,
+            stickyRemindersEnabled = false,
+            repeatNudgeMinutes = 30,
+            doubleDoseGuardMinutes = 240
+        )
 
         val out = ByteArrayOutputStream()
-        BackupManager.writeBackup(out, snapshot)
+        BackupManager.writeBackup(out, snapshot, originalPrefs)
         val jsonText = out.toString(Charsets.UTF_8.name())
         assertTrue(jsonText.contains("\"schemaVersion\": ${BackupManager.CURRENT_SCHEMA_VERSION}"))
         assertTrue(jsonText.contains("\"localZoneOffsetSeconds\": -18000"))
         assertTrue(jsonText.contains("\"localZoneOffsetSeconds\": 32400"))
+        assertTrue(jsonText.contains("\"amoledDark\": true"))
 
-        val parsedV3 = BackupManager.parseBackup(ByteArrayInputStream(out.toByteArray())).getOrThrow()
-        assertEquals(2, parsedV3.intakeLogCount)
-        assertEquals(-18000, parsedV3.snapshot.intakeLogs[0].localZoneOffsetSeconds)
-        assertEquals(32400, parsedV3.snapshot.intakeLogs[1].localZoneOffsetSeconds)
+        val parsedV4 = BackupManager.parseBackup(ByteArrayInputStream(out.toByteArray())).getOrThrow()
+        assertEquals(2, parsedV4.intakeLogCount)
+        assertEquals(-18000, parsedV4.snapshot.intakeLogs[0].localZoneOffsetSeconds)
+        assertEquals(32400, parsedV4.snapshot.intakeLogs[1].localZoneOffsetSeconds)
 
-        // v2 JSON (without localZoneOffsetSeconds) restores cleanly with fallback offset
+        val restoredPrefs = parsedV4.restoredPreferences
+        assertNotNull(restoredPrefs)
+        assertEquals(ThemeMode.DARK, restoredPrefs!!.themeMode)
+        assertEquals(AppColorPalette.CUSTOM, restoredPrefs.colorPalette)
+        assertTrue(restoredPrefs.amoledDark)
+        assertEquals(HeadingStyle.MODERN, restoredPrefs.headingStyle)
+        assertEquals(0xFF1A6B5C.toInt(), restoredPrefs.customPrimaryArgb)
+        assertEquals(0xFF425E75.toInt(), restoredPrefs.customSecondaryArgb)
+        assertEquals(0xFFC76B3E.toInt(), restoredPrefs.customTertiaryArgb)
+        assertEquals(UserPreferences.SOUND_SILENT, restoredPrefs.soundUri)
+        assertEquals(19, restoredPrefs.refillAlertHour)
+        assertEquals(30, restoredPrefs.refillAlertMinute)
+        assertTrue(restoredPrefs.showExactRandomizedTime)
+        assertFalse(restoredPrefs.stickyRemindersEnabled)
+        assertEquals(30, restoredPrefs.repeatNudgeMinutes)
+        assertEquals(240, restoredPrefs.doubleDoseGuardMinutes)
+
+        // v2 JSON (without localZoneOffsetSeconds or preferences) restores cleanly with fallback offset
         val v2Json = """
             {
               "schemaVersion": 2,
@@ -493,15 +535,31 @@ class SageDoseReliabilityUnitTest {
         """.trimIndent()
         val parsedV2 = BackupManager.parseBackup(ByteArrayInputStream(v2Json.toByteArray())).getOrThrow()
         assertEquals(1, parsedV2.intakeLogCount)
+        assertNull(parsedV2.restoredPreferences)
         assertEquals(
             DateTimeFormatters.localZoneOffsetSeconds(1_768_482_000_000L),
             parsedV2.snapshot.intakeLogs.first().localZoneOffsetSeconds
         )
 
-        // Future unsupported schemaVersion = 99 must be rejected cleanly
+        // v3 JSON (with zone offsets but without preferences) leaves restoredPreferences null
+        val v3Json = """
+            {
+              "schemaVersion": 3,
+              "exportedAtMillis": 1768482000000,
+              "medications": [],
+              "schedules": [],
+              "intakeLogs": [],
+              "dosageAdjustments": [],
+              "conditionProfiles": []
+            }
+        """.trimIndent()
+        val parsedV3 = BackupManager.parseBackup(ByteArrayInputStream(v3Json.toByteArray())).getOrThrow()
+        assertNull(parsedV3.restoredPreferences)
+
+        // Future unsupported schemaVersion = 5 must be rejected cleanly
         val futureJson = """
             {
-              "schemaVersion": 99,
+              "schemaVersion": 5,
               "exportedAtMillis": 1768482000000,
               "medications": []
             }
