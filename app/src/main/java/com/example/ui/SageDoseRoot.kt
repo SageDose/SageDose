@@ -3,8 +3,14 @@ package com.example.ui
 import android.Manifest
 import android.content.Intent
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -14,6 +20,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BarChart
@@ -46,6 +54,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.annotation.StringRes
 import androidx.compose.ui.Alignment
@@ -60,11 +69,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.launch
 import com.example.data.model.ConditionProfileEntity
 import com.example.data.model.ConditionTagResolver
 import com.example.data.model.IntakeLogEntity
@@ -122,10 +127,15 @@ private val NavDestinations = listOf(
 fun SageDoseRoot(viewModel: SageDoseViewModel) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val navController = rememberNavController()
-    val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route ?: ROUTE_TODAY
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { NavDestinations.size })
+    val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+
+    BackHandler(enabled = pagerState.currentPage != 0) {
+        coroutineScope.launch {
+            pagerState.animateScrollToPage(0)
+        }
+    }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     var hasNotifPermission by remember {
@@ -238,13 +248,9 @@ fun SageDoseRoot(viewModel: SageDoseViewModel) {
         viewModel.clearSnackbarMessage()
     }
 
-    fun navigateTo(route: String) {
-        navController.navigate(route) {
-            popUpTo(navController.graph.findStartDestination().id) {
-                saveState = true
-            }
-            launchSingleTop = true
-            restoreState = true
+    fun navigateToPage(index: Int) {
+        coroutineScope.launch {
+            pagerState.animateScrollToPage(index)
         }
     }
 
@@ -257,7 +263,11 @@ fun SageDoseRoot(viewModel: SageDoseViewModel) {
             containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             floatingActionButton = {
-                if (currentRoute == ROUTE_TODAY && state.medications.isNotEmpty()) {
+                AnimatedVisibility(
+                    visible = pagerState.currentPage == 0 && state.medications.isNotEmpty(),
+                    enter = scaleIn() + fadeIn(),
+                    exit = scaleOut() + fadeOut()
+                ) {
                     FloatingActionButton(
                         onClick = {
                             editingMedication = null
@@ -278,12 +288,12 @@ fun SageDoseRoot(viewModel: SageDoseViewModel) {
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                         tonalElevation = 0.dp
                     ) {
-                        NavDestinations.forEach { dest ->
-                            val selected = currentRoute == dest.route
+                        NavDestinations.forEachIndexed { index, dest ->
+                            val selected = pagerState.targetPage == index
                             val destLabel = stringResource(dest.labelRes)
                             NavigationBarItem(
                                 selected = selected,
-                                onClick = { navigateTo(dest.route) },
+                                onClick = { navigateToPage(index) },
                                 icon = {
                                     Icon(
                                         imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
@@ -313,12 +323,12 @@ fun SageDoseRoot(viewModel: SageDoseViewModel) {
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.fillMaxHeight()
                     ) {
-                        NavDestinations.forEach { dest ->
-                            val selected = currentRoute == dest.route
+                        NavDestinations.forEachIndexed { index, dest ->
+                            val selected = pagerState.targetPage == index
                             val destLabel = stringResource(dest.labelRes)
                             NavigationRailItem(
                                 selected = selected,
-                                onClick = { navigateTo(dest.route) },
+                                onClick = { navigateToPage(index) },
                                 icon = {
                                     Icon(
                                         imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
@@ -337,19 +347,24 @@ fun SageDoseRoot(viewModel: SageDoseViewModel) {
                     }
                 }
 
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.TopCenter
-                ) {
-                    NavHost(
-                        navController = navController,
-                        startDestination = ROUTE_TODAY,
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .widthIn(max = 720.dp)
+                HorizontalPager(
+                    state = pagerState,
+                    beyondViewportPageCount = 1,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag("main_tab_pager")
+                ) { page ->
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.TopCenter
                     ) {
-                        composable(ROUTE_TODAY) {
-                            TodayScreen(
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .widthIn(max = 720.dp)
+                        ) {
+                            when (page) {
+                                0 -> TodayScreen(
                                 state = state,
                                 needsNotificationPermission = !hasNotifPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
                                 onRequestNotificationPermission = {
@@ -393,83 +408,78 @@ fun SageDoseRoot(viewModel: SageDoseViewModel) {
                                     showAddEditSheet = true
                                 }
                             )
-                        }
 
-                        composable(ROUTE_MEDS) {
-                            MedsScreen(
-                                state = state,
-                                onAddMedication = {
-                                    editingMedication = null
-                                    showAddEditSheet = true
-                                },
-                                onEditMedication = { medWithSchedules ->
-                                    editingMedication = medWithSchedules
-                                    showAddEditSheet = true
-                                },
-                                onAdjustDosage = { med -> adjustingMedication = med },
-                                onLogRefill = { med -> refillingMedication = med },
-                                onReconcileSupply = { med -> reconcilingMedication = med },
-                                onDeleteMedication = { med -> deletingMedication = med }
-                            )
-                        }
+                                1 -> MedsScreen(
+                                    state = state,
+                                    onAddMedication = {
+                                        editingMedication = null
+                                        showAddEditSheet = true
+                                    },
+                                    onEditMedication = { medWithSchedules ->
+                                        editingMedication = medWithSchedules
+                                        showAddEditSheet = true
+                                    },
+                                    onAdjustDosage = { med -> adjustingMedication = med },
+                                    onLogRefill = { med -> refillingMedication = med },
+                                    onReconcileSupply = { med -> reconcilingMedication = med },
+                                    onDeleteMedication = { med -> deletingMedication = med }
+                                )
 
-                        composable(ROUTE_HISTORY) {
-                            HistoryScreen(
-                                state = state,
-                                onSelectDate = { iso -> viewModel.selectHistoryDate(iso) },
-                                onSelectConditionFilter = { key -> viewModel.selectHistoryConditionFilter(key) },
-                                onSelectMedFilter = { medId -> viewModel.selectHistoryMedicationFilter(medId) },
-                                onOpenExportReport = { showExportDialog = true },
-                                onOpenLogMissedForDate = { iso -> retroactiveTargetDateIso = iso },
-                                onOpenCheckIn = { log, medName -> checkInTarget = log to medName },
-                                onDeleteHistoryLog = { log -> viewModel.undoSpecificLog(log) }
-                            )
-                        }
+                                2 -> HistoryScreen(
+                                    state = state,
+                                    onSelectDate = { iso -> viewModel.selectHistoryDate(iso) },
+                                    onSelectConditionFilter = { key -> viewModel.selectHistoryConditionFilter(key) },
+                                    onSelectMedFilter = { medId -> viewModel.selectHistoryMedicationFilter(medId) },
+                                    onOpenExportReport = { showExportDialog = true },
+                                    onOpenLogMissedForDate = { iso -> retroactiveTargetDateIso = iso },
+                                    onOpenCheckIn = { log, medName -> checkInTarget = log to medName },
+                                    onDeleteHistoryLog = { log -> viewModel.undoSpecificLog(log) }
+                                )
 
-                        composable(ROUTE_SETTINGS) {
-                            SettingsScreen(
-                                state = state,
-                                needsExactAlarmPermission = needsExactAlarmPermission,
-                                onRequestExactAlarmPermission = launchExactAlarmSettings,
-                                onSelectTheme = { mode -> viewModel.setThemeMode(mode) },
-                                onSelectColorPalette = { palette -> viewModel.setColorPalette(palette) },
-                                onToggleUseDynamicColor = { enabled -> viewModel.setUseDynamicColor(enabled) },
-                                onToggleAmoledDark = { enabled -> viewModel.setAmoledDark(enabled) },
-                                onSelectHeadingStyle = { style -> viewModel.setHeadingStyle(style) },
-                                onSaveCustomPalette = { p, s, t -> viewModel.setCustomPaletteColors(p, s, t) },
-                                onSelectSound = { option -> viewModel.selectNotificationSound(option) },
-                                onSendTestReminder = {
-                                    if (!hasNotifPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                    } else {
-                                        viewModel.sendTestReminder()
+                                else -> SettingsScreen(
+                                    state = state,
+                                    needsExactAlarmPermission = needsExactAlarmPermission,
+                                    onRequestExactAlarmPermission = launchExactAlarmSettings,
+                                    onSelectTheme = { mode -> viewModel.setThemeMode(mode) },
+                                    onSelectColorPalette = { palette -> viewModel.setColorPalette(palette) },
+                                    onToggleUseDynamicColor = { enabled -> viewModel.setUseDynamicColor(enabled) },
+                                    onToggleAmoledDark = { enabled -> viewModel.setAmoledDark(enabled) },
+                                    onSelectHeadingStyle = { style -> viewModel.setHeadingStyle(style) },
+                                    onSaveCustomPalette = { p, s, t -> viewModel.setCustomPaletteColors(p, s, t) },
+                                    onSelectSound = { option -> viewModel.selectNotificationSound(option) },
+                                    onSendTestReminder = {
+                                        if (!hasNotifPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                        } else {
+                                            viewModel.sendTestReminder()
+                                        }
+                                    },
+                                    onToggleShowExactRandomizedTime = { show ->
+                                        viewModel.setShowExactRandomizedTime(show)
+                                    },
+                                    onToggleStickyReminders = { enabled ->
+                                        viewModel.setStickyRemindersEnabled(enabled)
+                                    },
+                                    onSelectRepeatNudgeMinutes = { mins ->
+                                        viewModel.setRepeatNudgeMinutes(mins)
+                                    },
+                                    onSelectDoubleDoseGuardMinutes = { mins ->
+                                        viewModel.setDoubleDoseGuardMinutes(mins)
+                                    },
+                                    onUpdateRefillAlertTime = { h, m ->
+                                        viewModel.setRefillAlertTime(h, m)
+                                    },
+                                    onOpenConditionManager = { showConditionManager = true },
+                                    onOpenDoctorReport = { showExportDialog = true },
+                                    onExportJsonBackup = {
+                                        val stamp = DateTimeFormatters.todayIsoDate().replace("-", "")
+                                        exportBackupLauncher.launch("SageDose_Backup_$stamp.json")
+                                    },
+                                    onImportJsonBackup = {
+                                        importBackupLauncher.launch(arrayOf("application/json", "*/*"))
                                     }
-                                },
-                                onToggleShowExactRandomizedTime = { show ->
-                                    viewModel.setShowExactRandomizedTime(show)
-                                },
-                                onToggleStickyReminders = { enabled ->
-                                    viewModel.setStickyRemindersEnabled(enabled)
-                                },
-                                onSelectRepeatNudgeMinutes = { mins ->
-                                    viewModel.setRepeatNudgeMinutes(mins)
-                                },
-                                onSelectDoubleDoseGuardMinutes = { mins ->
-                                    viewModel.setDoubleDoseGuardMinutes(mins)
-                                },
-                                onUpdateRefillAlertTime = { h, m ->
-                                    viewModel.setRefillAlertTime(h, m)
-                                },
-                                onOpenConditionManager = { showConditionManager = true },
-                                onOpenDoctorReport = { showExportDialog = true },
-                                onExportJsonBackup = {
-                                    val stamp = DateTimeFormatters.todayIsoDate().replace("-", "")
-                                    exportBackupLauncher.launch("SageDose_Backup_$stamp.json")
-                                },
-                                onImportJsonBackup = {
-                                    importBackupLauncher.launch(arrayOf("application/json", "*/*"))
-                                }
-                            )
+                                )
+                            }
                         }
                     }
                 }
