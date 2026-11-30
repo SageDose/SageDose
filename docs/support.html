@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support &amp; FAQ — SageDose</title>
+  <meta name="description" content="Setup guide, Android 14+ exact alarm troubleshooting, backup transfers, and support resources for SageDose.">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="./">
+        <img src="./icon.svg" alt="" width="36" height="36">
+        <span>SageDose</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./">Overview</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./support.html" aria-current="page">Support &amp; FAQ</a>
+        <a href="https://github.com/sagedose" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="prose-card">
+      <h1>Support &amp; Frequently Asked Questions</h1>
+      <p class="meta-line">Help with reminders, backups, doctor reports, and bug reports for SageDose.</p>
+
+      <h2>Why does SageDose ask for "Alarms &amp; Reminders" on Android 12+?</h2>
+      <p>
+        Android restricts background wake-ups when a phone enters Doze mode. Granting <strong>Alarms &amp; Reminders</strong> lets SageDose schedule your randomized dose alert and repeat nudges with Android's exact <code>AlarmManager</code> so reminders fire on time even while your phone sleeps. If you choose not to grant it, SageDose falls back gracefully to approximate alarms.
+      </p>
+      <p>
+        You can check or update this permission anytime in <strong>Settings → Exact Alarm Timing</strong> inside SageDose, or in Android's <strong>Settings → Apps → SageDose → Alarms &amp; reminders</strong>.
+      </p>
+
+      <h2>Will my reminders survive a phone reboot or app update?</h2>
+      <p>
+        Yes. SageDose automatically listens for device restart, app updates, clock/timezone changes, and exact-alarm permission changes, then re-arms all active schedules, pending user delays, and low-supply refill checks directly from your local database.
+      </p>
+
+      <h2>How do I move my data to a new phone?</h2>
+      <p>
+        Because SageDose disables cloud auto-backup to keep your health logs private, device transfer is explicit and user-controlled:
+      </p>
+      <ul>
+        <li>On your old phone, open <strong>Settings → Device Transfer &amp; Backup → Export JSON Backup</strong> and save the <code>.json</code> file.</li>
+        <li>Copy the file to your new phone (USB, local share, or encrypted transfer).</li>
+        <li>On your new phone, open <strong>Settings → Import JSON Backup</strong>, review the preview summary, and confirm to restore your medications, logs, condition profiles, and app preferences.</li>
+      </ul>
+
+      <h2>How do I create a report for my doctor?</h2>
+      <p>
+        Open the <strong>History</strong> tab and tap <strong>Report</strong> (or go to <strong>Settings → Export Doctor Visit Report</strong>). Choose a date range (7 days, 30 days, 90 days, or All Time), optionally scope the report to a single condition, and save a PDF or CSV file directly on your device or share it via Android's Share Sheet.
+      </p>
+
+      <h2>Reporting Bugs &amp; Contributing</h2>
+      <p>
+        SageDose is open-source software licensed under <code>GPL-3.0-or-later</code>. To report an issue, suggest an improvement, or inspect the source code, visit <a href="https://github.com/sagedose" rel="noopener">github.com/sagedose</a>. Please avoid attaching personal medical details or sensitive backup files to public bug reports.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span>SageDose • 100% Local-First &amp; FOSS (<code>GPL-3.0-or-later</code>)</span>
+      <div class="footer-links">
+        <a href="./">Overview</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="https://github.com/sagedose" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

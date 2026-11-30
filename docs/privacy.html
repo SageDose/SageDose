@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — SageDose</title>
+  <meta name="description" content="Privacy Policy for SageDose (io.github.sagedose.app): 100% local-first, offline Android medication tracker with zero data collection.">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="./">
+        <img src="./icon.svg" alt="" width="36" height="36">
+        <span>SageDose</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./">Overview</a>
+        <a href="./privacy.html" aria-current="page">Privacy Policy</a>
+        <a href="./support.html">Support &amp; FAQ</a>
+        <a href="https://github.com/sagedose" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="prose-card">
+      <h1>Privacy Policy for SageDose</h1>
+      <p class="meta-line">
+        <strong>Effective Date:</strong> November 29, 2026 &nbsp;•&nbsp;
+        <strong>Application ID:</strong> <code>io.github.sagedose.app</code>
+      </p>
+      <p>
+        SageDose is designed as a <strong>100% local-first, offline</strong> medication tracking and reminder application. Your privacy is fundamental to how the app is engineered.
+      </p>
+
+      <h2>1. Data Collection &amp; Sharing</h2>
+      <ul>
+        <li><strong>We collect zero data.</strong> SageDose does not collect, transmit, store, sell, or share any personal information, health records, medication logs, usage analytics, crash reports, or device identifiers.</li>
+        <li><strong>No internet access:</strong> SageDose does not request Android's <code>INTERNET</code> permission and cannot connect to external servers.</li>
+        <li><strong>No third-party tracking SDKs:</strong> SageDose contains zero advertising SDKs, zero analytics libraries, and zero proprietary cloud services.</li>
+      </ul>
+
+      <h2>2. Local On-Device Storage</h2>
+      <ul>
+        <li>All medication schedules, intake logs, dosage adjustments, condition check-in tags, and app preferences are stored exclusively on your device in local app-private storage (Android Room SQLite database and Jetpack DataStore).</li>
+        <li><strong>Android Cloud Auto Backup is disabled</strong> (<code>android:allowBackup="false"</code> plus explicit backup and device-transfer exclusion rules) so your health records are never automatically uploaded to cloud backup providers.</li>
+      </ul>
+
+      <h2>3. User-Initiated Exports &amp; Backups</h2>
+      <p>
+        SageDose allows you to explicitly export your own data using Android's Storage Access Framework (SAF) or Android's Share Sheet:
+      </p>
+      <ul>
+        <li><strong>Portable JSON Backups:</strong> Saved directly to a location you choose on your device so you can transfer your history and app preferences to a new phone without cloud servers.</li>
+        <li><strong>Doctor Visit Reports (PDF / CSV):</strong> Generated entirely on-device. Temporary files created for the Share Sheet are stored in app cache and automatically pruned after 24 hours.</li>
+      </ul>
+      <p>
+        Once you save or share an exported file with another app, email client, or storage provider, that file is governed by the privacy policy of the destination service you selected.
+      </p>
+
+      <h2>4. Permissions Used</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Permission</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>POST_NOTIFICATIONS</code></td>
+              <td>Used solely on Android 13+ to display local dose reminders, repeat nudges, and low-supply refill alerts.</td>
+            </tr>
+            <tr>
+              <td><code>SCHEDULE_EXACT_ALARM</code></td>
+              <td>Used solely on Android 12+ to trigger randomized medication reminders at their scheduled time even while the device is in Doze mode.</td>
+            </tr>
+            <tr>
+              <td><code>RECEIVE_BOOT_COMPLETED</code></td>
+              <td>Used solely to re-register pending local alarms after your device restarts.</td>
+            </tr>
+            <tr>
+              <td><code>VIBRATE</code></td>
+              <td>Used solely for notification vibration feedback, including Silent (Vibrate Only) mode.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>5. Data Deletion</h2>
+      <p>
+        Because all data is stored locally on your device, you can delete individual records inside the app or permanently erase all app data at any time by clearing SageDose's storage in Android Settings or uninstalling the application.
+      </p>
+
+      <h2>6. Medical Disclaimer</h2>
+      <div class="callout">
+        <strong>Not a Medical Device</strong>
+        <p>SageDose is a personal logging and reminder utility only. It is not a medical device and does not provide medical advice, diagnosis, or treatment. Always consult a qualified healthcare professional regarding your medications.</p>
+      </div>
+
+      <h2>7. Changes &amp; Contact</h2>
+      <p>
+        If this Privacy Policy is ever updated, the revised version will be published on this page and in the project repository alongside the updated effective date. Questions or privacy reports can be opened via the project's public issue tracker at <a href="https://github.com/sagedose" rel="noopener">github.com/sagedose</a>.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span>SageDose • 100% Local-First &amp; FOSS (<code>GPL-3.0-or-later</code>)</span>
+      <div class="footer-links">
+        <a href="./">Overview</a>
+        <a href="./support.html">Support &amp; FAQ</a>
+        <a href="https://github.com/sagedose" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

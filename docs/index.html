@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SageDose — Private, Local-First Medication Tracker for Android</title>
+  <meta name="description" content="SageDose is a 100% local-first, open-source Android medication tracker with anti-conditioning randomized reminders, flexible dosing, refill forecasting, and clinician reports.">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="./">
+        <img src="./icon.svg" alt="" width="36" height="36">
+        <span>SageDose</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./" aria-current="page">Overview</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./support.html">Support &amp; FAQ</a>
+        <a href="https://github.com/sagedose" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-card">
+        <span class="hero-eyebrow">100% Local-First • Free &amp; Open Source</span>
+        <h1>Calm, private medication tracking built for real-world dosing.</h1>
+        <p class="lead">
+          SageDose keeps your medication schedules, refill forecasts, and symptom check-ins strictly on your Android device—with zero accounts, zero tracking, zero ads, and no internet permission.
+        </p>
+        <div class="pill-row">
+          <span class="pill">App ID: <code>io.github.sagedose.app</code></span>
+          <span class="pill">Android 7.0+ (API 24–36)</span>
+          <span class="pill">GPL-3.0-or-later</span>
+          <span class="pill">Zero Proprietary SDKs</span>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/sagedose" rel="noopener">View Source on GitHub</a>
+          <a class="btn btn-secondary" href="./privacy.html">Read Privacy Policy</a>
+          <a class="btn btn-secondary" href="./support.html">Setup &amp; Reminder Guide</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="features-heading">
+      <h2 id="features-heading">Designed for real routines</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Anti-Conditioning Reminders</h3>
+          <p>Rolls a fresh randomized reminder inside your safe ±5 to ±30 minute window each day using exact Android alarms, preventing alarm fatigue while supporting repeat nudges and custom delays.</p>
+        </article>
+        <article class="card">
+          <h3>Flexible &amp; Half-Step Dosing</h3>
+          <p>Tracks dose ranges (such as 10–20 mg or 1–2 puffs), splittable half-tablets, Rescue vs. Controller inhalers, and unscheduled PRN or booster doses without forcing rigid schedules.</p>
+        </article>
+        <article class="card">
+          <h3>Condition-Aware Check-Ins</h3>
+          <p>Tag medications with built-in or custom conditions so response chips and trigger tags adapt automatically—and filter your 30-day adherence heatmap by condition or medication.</p>
+        </article>
+        <article class="card">
+          <h3>Dual Refill Burn-Rate Forecasting</h3>
+          <p>Compares your typical 14-day consumption rate against worst-case max-dose usage to forecast run-out dates and pharmacy call-by lead times, with quick bottle and puff counter checks.</p>
+        </article>
+        <article class="card">
+          <h3>On-Device Doctor Visit Reports</h3>
+          <p>Generates clean PDF and CSV clinical summaries directly on your phone using Android's native PDF engine—ready to save or share only when you choose.</p>
+        </article>
+        <article class="card">
+          <h3>Private Device Transfer (JSON v4)</h3>
+          <p>Cloud auto-backup is disabled for your health records. Export a portable versioned JSON backup whenever you switch phones, transferring records, conditions, and theme preferences offline.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="notices-heading">
+      <h2 id="notices-heading">Transparency &amp; Medical Notice</h2>
+      <div class="callout">
+        <strong>Medical Disclaimer</strong>
+        <p>SageDose is a personal logging and reminder utility only. It is not a certified medical device and does not provide medical advice, diagnosis, or treatment recommendations. Always follow your prescribing clinician's and pharmacist's guidance, and do not rely solely on software notifications for life-critical medications.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span>SageDose • Licensed under GNU GPL v3.0 or later (<code>GPL-3.0-or-later</code>). Fonts under SIL OFL-1.1.</span>
+      <div class="footer-links">
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./support.html">Support</a>
+        <a href="https://github.com/sagedose" rel="noopener">Source Code</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
