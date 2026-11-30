@@ -18,8 +18,10 @@ import com.example.notifications.ReminderScheduler
 import com.example.util.DateTimeFormatters
 import com.example.util.DoseSlotMatcher
 import com.example.util.DoseSupplyCalculator
+import com.example.widget.SageDoseWidgetUpdater
 import kotlinx.coroutines.flow.Flow
 import java.util.Calendar
+import kotlin.math.abs
 
 data class ScheduleTimeInput(
     val hour: Int,
@@ -243,6 +245,7 @@ class MedicationRepository(
         }
 
         scheduler.scheduleRefillCheckIfLow(savedMed)
+        SageDoseWidgetUpdater.refreshAll(context)
         return medId
     }
 
@@ -254,6 +257,7 @@ class MedicationRepository(
         }
         scheduler.cancelRefillAlarm(medicationId)
         dao.deleteMedicationById(medicationId)
+        SageDoseWidgetUpdater.refreshAll(context)
     }
 
     suspend fun adjustDosage(
@@ -290,6 +294,7 @@ class MedicationRepository(
         val computedBaseSupply = newSupplyUnitsPerDose
             ?: DoseSupplyCalculator.calculateSupplyDeduction(candidate, newDoseAmount).coerceAtLeast(0.05)
         dao.updateMedication(candidate.copy(supplyUnitsPerDose = computedBaseSupply))
+        SageDoseWidgetUpdater.refreshAll(context)
     }
 
     suspend fun delayDose(
@@ -299,17 +304,20 @@ class MedicationRepository(
         scheduledMinute: Int,
         delayMinutes: Int
     ): Long {
-        return scheduler.scheduleDelayedDose(
+        val triggerMillis = scheduler.scheduleDelayedDose(
             medicationId = medicationId,
             scheduleId = scheduleId,
             scheduledHour = scheduledHour,
             scheduledMinute = scheduledMinute,
             delayMinutes = delayMinutes
         )
+        SageDoseWidgetUpdater.refreshAll(context)
+        return triggerMillis
     }
 
     suspend fun clearDoseDelay(scheduleId: Long) {
         scheduler.clearDelayedDose(scheduleId)
+        SageDoseWidgetUpdater.refreshAll(context)
     }
 
     suspend fun logRefill(medicationId: Long, addedAmount: Double) {
@@ -332,14 +340,51 @@ class MedicationRepository(
         logId: Long,
         tags: List<String>,
         triggerTags: List<String>,
-        note: String
+        note: String,
+        newDoseAmount: Double? = null
     ) {
-        dao.updateIntakeLogCheckIn(
-            logId = logId,
-            feelTagsCsv = DoseCheckInTags.encode(tags),
-            triggerTagsCsv = DoseCheckInTags.encode(triggerTags),
-            note = note.trim()
-        )
+        val encodedTags = DoseCheckInTags.encode(tags)
+        val encodedTriggers = DoseCheckInTags.encode(triggerTags)
+        val cleanNote = note.trim()
+
+        val existing = dao.getIntakeLogById(logId)
+        val safeNewDose = newDoseAmount?.takeIf { it > 0.0 }?.let { DoseSupplyCalculator.roundSupply(it) }
+        if (existing != null &&
+            existing.status == IntakeStatus.TAKEN &&
+            safeNewDose != null &&
+            abs(safeNewDose - existing.doseAmountSnapshot) > 0.001
+        ) {
+            val med = dao.getMedicationById(existing.medicationId)
+            val newDeducted = if (med != null && existing.supplyDeductedSnapshot > 0.0) {
+                DoseSupplyCalculator.calculateSupplyDeduction(med, safeNewDose)
+            } else {
+                existing.supplyDeductedSnapshot
+            }
+            dao.updateIntakeLogDoseAndCheckIn(
+                logId = logId,
+                doseAmount = safeNewDose,
+                supplyDeducted = newDeducted,
+                feelTagsCsv = encodedTags,
+                triggerTagsCsv = encodedTriggers,
+                note = cleanNote
+            )
+            if (med != null && abs(newDeducted - existing.supplyDeductedSnapshot) > 0.0001) {
+                val restored = med.remainingSupply + existing.supplyDeductedSnapshot
+                val reconciledSupply = DoseSupplyCalculator.roundSupply((restored - newDeducted).coerceAtLeast(0.0))
+                dao.updateRemainingSupply(med.id, reconciledSupply)
+                val updatedMed = med.copy(remainingSupply = reconciledSupply)
+                triggerRefillAlertIfCrossedThreshold(med, updatedMed)
+                scheduler.scheduleRefillCheckIfLow(updatedMed)
+            }
+        } else {
+            dao.updateIntakeLogCheckIn(
+                logId = logId,
+                feelTagsCsv = encodedTags,
+                triggerTagsCsv = encodedTriggers,
+                note = cleanNote
+            )
+        }
+        SageDoseWidgetUpdater.refreshAll(context)
     }
 
     suspend fun logUnscheduledBoosterDose(
@@ -378,6 +423,7 @@ class MedicationRepository(
         val updatedMed = med.copy(remainingSupply = newSupply)
         triggerRefillAlertIfCrossedThreshold(med, updatedMed)
         scheduler.scheduleRefillCheckIfLow(updatedMed)
+        SageDoseWidgetUpdater.refreshAll(context)
         return log.copy(id = insertedId)
     }
 
@@ -496,6 +542,7 @@ class MedicationRepository(
             triggerRefillAlertIfCrossedThreshold(med, updatedMed)
         }
         scheduler.scheduleRefillCheckIfLow(updatedMed)
+        SageDoseWidgetUpdater.refreshAll(context)
 
         return log.copy(id = insertedId)
     }
@@ -565,6 +612,7 @@ class MedicationRepository(
             dao.updateRemainingSupply(medicationId, newSupply)
             scheduler.scheduleRefillCheckIfLow(med.copy(remainingSupply = newSupply))
         }
+        SageDoseWidgetUpdater.refreshAll(context)
         return log.copy(id = insertedId)
     }
 
@@ -585,6 +633,7 @@ class MedicationRepository(
                 scheduler.scheduleNextRandomizedDose(med, schedule, forceTomorrow = false)
             }
         }
+        SageDoseWidgetUpdater.refreshAll(context)
     }
 
     suspend fun getAllSnapshot(): FullDataSnapshot {
@@ -611,6 +660,7 @@ class MedicationRepository(
         )
         ensureBuiltInConditionsSeeded()
         scheduler.rescheduleAll()
+        SageDoseWidgetUpdater.refreshAll(context)
     }
 }
 

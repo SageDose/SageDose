@@ -78,6 +78,8 @@ class SageDoseViewModel(application: Application) : AndroidViewModel(application
     private val pendingImportPreview = MutableStateFlow<ParsedBackupPreview?>(null)
     private val pendingDelayScheduleId = MutableStateFlow<Long?>(null)
     private val pendingQuickTakeScheduleId = MutableStateFlow<Long?>(null)
+    private val pendingCheckInLogId = MutableStateFlow<Long?>(null)
+    private val pendingOpenExtraDose = MutableStateFlow(false)
     private val pendingDoubleDoseWarning = MutableStateFlow<PendingDoubleDoseWarning?>(null)
     private val pendingUndo = MutableStateFlow<UndoEvent?>(null)
     private val snackbarMessage = MutableStateFlow<String?>(null)
@@ -108,6 +110,8 @@ class SageDoseViewModel(application: Application) : AndroidViewModel(application
         val importPreview: ParsedBackupPreview?,
         val delayScheduleId: Long?,
         val quickTakeScheduleId: Long?,
+        val checkInLogId: Long?,
+        val openExtraDose: Boolean,
         val doubleDoseWarning: PendingDoubleDoseWarning?,
         val undoEvent: UndoEvent?,
         val message: String?
@@ -136,7 +140,7 @@ class SageDoseViewModel(application: Application) : AndroidViewModel(application
         pendingImportPreview,
         pendingUndo
     ) { selDate, filterId, sounds, preview, undo ->
-        EphemeralUiState(selDate, filterId, null, sounds, preview, null, null, null, undo, null)
+        EphemeralUiState(selDate, filterId, null, sounds, preview, null, null, null, false, null, undo, null)
     }.combine(selectedConditionFilterKey) { state, condKey ->
         state.copy(filterConditionKey = condKey)
     }.combine(snackbarMessage) { state, msg ->
@@ -145,6 +149,10 @@ class SageDoseViewModel(application: Application) : AndroidViewModel(application
         state.copy(delayScheduleId = delayId)
     }.combine(pendingQuickTakeScheduleId) { state, quickTakeId ->
         state.copy(quickTakeScheduleId = quickTakeId)
+    }.combine(pendingCheckInLogId) { state, checkInId ->
+        state.copy(checkInLogId = checkInId)
+    }.combine(pendingOpenExtraDose) { state, openExtra ->
+        state.copy(openExtraDose = openExtra)
     }.combine(pendingDoubleDoseWarning) { state, warning ->
         state.copy(doubleDoseWarning = warning)
     }
@@ -324,6 +332,13 @@ class SageDoseViewModel(application: Application) : AndroidViewModel(application
             todayTaken = todayTaken + todayExtraBoosters.size
         )
 
+        val resolvedPendingCheckIn = eph.checkInLogId?.let { targetId ->
+            core.logs.firstOrNull { it.id == targetId }?.let { log ->
+                val medName = medLookup[log.medicationId]?.medication?.name ?: "Medication"
+                log to medName
+            }
+        }
+
         SageDoseUiState(
             isLoading = false,
             preferences = core.prefs,
@@ -347,6 +362,8 @@ class SageDoseViewModel(application: Application) : AndroidViewModel(application
             pendingImportPreview = eph.importPreview,
             pendingDelayScheduleId = eph.delayScheduleId,
             pendingQuickTakeScheduleId = eph.quickTakeScheduleId,
+            pendingCheckInTarget = resolvedPendingCheckIn,
+            pendingOpenExtraDose = eph.openExtraDose,
             pendingDoubleDoseWarning = eph.doubleDoseWarning,
             pendingUndo = eph.undoEvent,
             snackbarMessage = eph.message
@@ -684,20 +701,43 @@ class SageDoseViewModel(application: Application) : AndroidViewModel(application
         pendingQuickTakeScheduleId.value = null
     }
 
+    fun requestOpenCheckInForLog(logId: Long) {
+        pendingCheckInLogId.value = logId
+    }
+
+    fun dismissPendingCheckIn() {
+        pendingCheckInLogId.value = null
+    }
+
+    fun requestOpenExtraDose() {
+        pendingOpenExtraDose.value = true
+    }
+
+    fun consumePendingExtraDose() {
+        pendingOpenExtraDose.value = false
+    }
+
     fun updateLogCheckIn(
         logId: Long,
         tags: List<String>,
         triggerTags: List<String>,
-        note: String
+        note: String,
+        newDoseAmount: Double? = null
     ) {
+        pendingCheckInLogId.value = null
         viewModelScope.launch {
             repository.updateLogCheckIn(
                 logId = logId,
                 tags = tags,
                 triggerTags = triggerTags,
-                note = note
+                note = note,
+                newDoseAmount = newDoseAmount
             )
-            snackbarMessage.value = "Check-in saved to your log & doctor report"
+            snackbarMessage.value = if (newDoseAmount != null) {
+                "Dose & check-in updated"
+            } else {
+                "Check-in saved to your log & doctor report"
+            }
         }
     }
 

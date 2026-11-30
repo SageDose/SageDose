@@ -128,8 +128,21 @@ interface SageDoseDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertIntakeLog(log: IntakeLogEntity): Long
 
+    @Query("SELECT * FROM intake_logs WHERE id = :logId LIMIT 1")
+    suspend fun getIntakeLogById(logId: Long): IntakeLogEntity?
+
     @Query("UPDATE intake_logs SET feelTagsCsv = :feelTagsCsv, triggerTagsCsv = :triggerTagsCsv, note = :note WHERE id = :logId")
     suspend fun updateIntakeLogCheckIn(logId: Long, feelTagsCsv: String, triggerTagsCsv: String, note: String)
+
+    @Query("UPDATE intake_logs SET doseAmountSnapshot = :doseAmount, supplyDeductedSnapshot = :supplyDeducted, feelTagsCsv = :feelTagsCsv, triggerTagsCsv = :triggerTagsCsv, note = :note WHERE id = :logId")
+    suspend fun updateIntakeLogDoseAndCheckIn(
+        logId: Long,
+        doseAmount: Double,
+        supplyDeducted: Double,
+        feelTagsCsv: String,
+        triggerTagsCsv: String,
+        note: String
+    )
 
     @Query("UPDATE intake_logs SET scheduleId = :newScheduleId WHERE id = :logId")
     suspend fun updateIntakeLogScheduleId(logId: Long, newScheduleId: Long)

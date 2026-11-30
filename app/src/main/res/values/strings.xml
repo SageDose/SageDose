@@ -66,4 +66,27 @@
     <string name="about_medical_disclaimer_body">SageDose is a personal logging and reminder utility only. It is not a certified medical device and does not provide medical advice, diagnosis, or treatment recommendations. Always follow your clinician\'s and pharmacist\'s guidance, and do not rely solely on software notifications for life-critical medications.</string>
     <string name="about_gpl_title">GNU General Public License v3.0 or later</string>
     <string name="about_gpl_body">SageDose is free software licensed under the GNU General Public License, version 3 or any later version (GPL-3.0-or-later). This program comes with ABSOLUTELY NO WARRANTY; you are free to run, study, share, and modify it under the terms of the GPL.</string>
+
+    <!-- Home Screen Widget -->
+    <string name="widget_label">SageDose Next Dose</string>
+    <string name="widget_description">See your next upcoming dose, adjust dose amounts, and check in on today\'s earlier doses.</string>
+    <string name="widget_header_next_dose">NEXT DOSE</string>
+    <string name="widget_header_due_now">DUE NOW</string>
+    <string name="widget_header_delayed">DELAYED</string>
+    <string name="widget_header_all_done">ALL CAUGHT UP</string>
+    <string name="widget_earlier_today">Today\'s doses</string>
+    <string name="widget_no_logs_yet">No doses logged yet today</string>
+    <string name="widget_all_done_title">All caught up for today</string>
+    <string name="widget_empty_title">Add your first medication</string>
+    <string name="widget_empty_subtitle">Tap to set up your calm daily schedule</string>
+    <string name="widget_action_take">Take</string>
+    <string name="widget_action_checkin">Check-in</string>
+    <string name="widget_action_checked">Checked</string>
+    <string name="widget_action_edit">Edit</string>
+    <string name="widget_action_extra">+ Extra</string>
+    <string name="widget_cd_decrease_dose">Decrease planned dose</string>
+    <string name="widget_cd_increase_dose">Increase planned dose</string>
+    <string name="widget_cd_modify_dose">Modify dose or delay</string>
+    <string name="widget_cd_open_app">Open SageDose</string>
+    <string name="widget_cd_dose_status">Dose status</string>
 </resources>

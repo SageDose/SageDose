@@ -45,6 +45,8 @@ object NotificationHelper {
     const val EXTRA_OPEN_DELAY_SCHEDULE_ID = "extra_open_delay_schedule_id"
     const val EXTRA_OPEN_QUICK_TAKE_MEDICATION_ID = "extra_open_quick_take_medication_id"
     const val EXTRA_OPEN_QUICK_TAKE_SCHEDULE_ID = "extra_open_quick_take_schedule_id"
+    const val EXTRA_OPEN_CHECKIN_LOG_ID = "extra_open_checkin_log_id"
+    const val EXTRA_OPEN_EXTRA_DOSE = "extra_open_extra_dose"
 
     const val ALARM_TYPE_DOSE = "DOSE"
     const val ALARM_TYPE_DELAYED = "DELAYED"

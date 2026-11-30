@@ -56,5 +56,15 @@ class MainActivity : ComponentActivity() {
             viewModel.requestOpenQuickTakeForSchedule(quickTakeScheduleId)
             intent?.removeExtra(NotificationHelper.EXTRA_OPEN_QUICK_TAKE_SCHEDULE_ID)
         }
+        val checkInLogId = intent?.getLongExtra(NotificationHelper.EXTRA_OPEN_CHECKIN_LOG_ID, -1L) ?: -1L
+        if (checkInLogId > 0L) {
+            viewModel.requestOpenCheckInForLog(checkInLogId)
+            intent?.removeExtra(NotificationHelper.EXTRA_OPEN_CHECKIN_LOG_ID)
+        }
+        val openExtraDose = intent?.getBooleanExtra(NotificationHelper.EXTRA_OPEN_EXTRA_DOSE, false) ?: false
+        if (openExtraDose) {
+            viewModel.requestOpenExtraDose()
+            intent?.removeExtra(NotificationHelper.EXTRA_OPEN_EXTRA_DOSE)
+        }
     }
 }

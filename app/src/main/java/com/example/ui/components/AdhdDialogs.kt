@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Snooze
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -56,9 +57,11 @@ import com.example.data.model.ConditionProfileEntity
 import com.example.data.model.ConditionTagResolver
 import com.example.data.model.DoseCheckInTags
 import com.example.data.model.IntakeLogEntity
+import com.example.data.model.IntakeStatus
 import com.example.data.model.MedicationEntity
 import com.example.data.model.MedicationRole
 import com.example.data.model.MedicationWithSchedules
+import com.example.widget.WidgetDoseMath
 import com.example.ui.state.PendingDoubleDoseWarning
 import com.example.ui.state.TodayDoseItem
 import com.example.util.DateTimeFormatters
@@ -695,9 +698,10 @@ fun DoseCheckInDialog(
     log: IntakeLogEntity,
     medicationName: String,
     promptConfig: CheckInPromptConfig,
+    medication: MedicationEntity? = null,
     onSaveCustomTagToCondition: ((stableKey: String, tag: String, isTrigger: Boolean) -> Unit)? = null,
     onDismiss: () -> Unit,
-    onSaveCheckIn: (responseTags: List<String>, triggerTags: List<String>, note: String) -> Unit
+    onSaveCheckIn: (responseTags: List<String>, triggerTags: List<String>, note: String, modifiedDoseAmount: Double?) -> Unit
 ) {
     var selectedResponses by remember(log.id) {
         mutableStateOf(DoseCheckInTags.parse(log.feelTagsCsv).toSet())
@@ -706,6 +710,13 @@ fun DoseCheckInDialog(
         mutableStateOf(DoseCheckInTags.parse(log.triggerTagsCsv).toSet())
     }
     var note by remember(log.id) { mutableStateOf(log.note) }
+    var doseInputText by remember(log.id) {
+        mutableStateOf(DateTimeFormatters.formatAmount(log.doseAmountSnapshot).replace(",", ""))
+    }
+    val parsedDose = doseInputText.toDoubleOrNull()?.takeIf { it > 0.0 }
+    val doseWasModified = log.status == IntakeStatus.TAKEN &&
+        parsedDose != null &&
+        abs(parsedDose - log.doseAmountSnapshot) > 0.001
 
     var showCustomTagRow by remember { mutableStateOf(false) }
     var customTagInput by remember { mutableStateOf("") }
@@ -727,7 +738,7 @@ fun DoseCheckInDialog(
             Column {
                 Text("How did this dose work?")
                 Text(
-                    text = "$medicationName • ${DateTimeFormatters.formatDose(log.doseAmountSnapshot, log.doseUnitSnapshot)} at ${DateTimeFormatters.formatTimestampTime(log.actualTimestampMillis)}",
+                    text = "$medicationName • ${DateTimeFormatters.formatDose(parsedDose ?: log.doseAmountSnapshot, log.doseUnitSnapshot)} at ${DateTimeFormatters.formatTimestampTime(log.actualTimestampMillis)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -744,6 +755,84 @@ fun DoseCheckInDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                if (log.status == IntakeStatus.TAKEN) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = "Logged Dose (${log.doseUnitSnapshot})",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                FilledTonalIconButton(
+                                    onClick = {
+                                        val current = parsedDose ?: log.doseAmountSnapshot
+                                        val next = if (medication != null) {
+                                            WidgetDoseMath.stepDown(medication, current)
+                                        } else {
+                                            DoseSupplyCalculator.roundSupply((current - 0.5).coerceAtLeast(0.25))
+                                        }
+                                        doseInputText = DateTimeFormatters.formatAmount(next).replace(",", "")
+                                    },
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .testTag("checkin_dose_minus")
+                                ) {
+                                    Icon(Icons.Rounded.Remove, contentDescription = "Decrease logged dose")
+                                }
+                                OutlinedTextField(
+                                    value = doseInputText,
+                                    onValueChange = { raw ->
+                                        doseInputText = raw.filter { c -> c.isDigit() || c == '.' }
+                                    },
+                                    singleLine = true,
+                                    suffix = { Text(log.doseUnitSnapshot) },
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("checkin_dose_input")
+                                )
+                                FilledTonalIconButton(
+                                    onClick = {
+                                        val current = parsedDose ?: log.doseAmountSnapshot
+                                        val next = if (medication != null) {
+                                            WidgetDoseMath.stepUp(medication, current)
+                                        } else {
+                                            DoseSupplyCalculator.roundSupply(current + 0.5)
+                                        }
+                                        doseInputText = DateTimeFormatters.formatAmount(next).replace(",", "")
+                                    },
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .testTag("checkin_dose_plus")
+                                ) {
+                                    Icon(Icons.Rounded.Add, contentDescription = "Increase logged dose")
+                                }
+                            }
+                            if (doseWasModified && medication != null && parsedDose != null) {
+                                val newDeduct = DoseSupplyCalculator.calculateSupplyDeduction(medication, parsedDose)
+                                Text(
+                                    text = "Supply will adjust to -${DateTimeFormatters.formatAmount(newDeduct)} ${medication.supplyUnitLabel} for this dose.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+                }
+
                 Text(
                     text = "Effect & Side Effects",
                     style = MaterialTheme.typography.labelLarge,
@@ -910,12 +999,13 @@ fun DoseCheckInDialog(
                     onSaveCheckIn(
                         selectedResponses.toList(),
                         selectedTriggers.toList(),
-                        note
+                        note,
+                        if (doseWasModified) parsedDose else null
                     )
                 },
                 modifier = Modifier.testTag("save_checkin_button")
             ) {
-                Text("Save Check-In")
+                Text(if (doseWasModified) "Save Changes" else "Save Check-In")
             }
         },
         dismissButton = {

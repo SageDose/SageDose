@@ -146,6 +146,8 @@ data class SageDoseUiState(
     val pendingImportPreview: ParsedBackupPreview? = null,
     val pendingDelayScheduleId: Long? = null,
     val pendingQuickTakeScheduleId: Long? = null,
+    val pendingCheckInTarget: Pair<IntakeLogEntity, String>? = null,
+    val pendingOpenExtraDose: Boolean = false,
     val pendingDoubleDoseWarning: PendingDoubleDoseWarning? = null,
     val pendingUndo: UndoEvent? = null,
     val snackbarMessage: String? = null

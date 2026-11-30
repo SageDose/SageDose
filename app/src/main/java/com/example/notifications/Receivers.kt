@@ -10,6 +10,7 @@ import com.example.SageDoseApp
 import com.example.data.model.IntakeStatus
 import com.example.util.DateTimeFormatters
 import com.example.util.DoseSupplyCalculator
+import com.example.widget.SageDoseWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -132,6 +133,7 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
                         }
                     }
                 }
+                SageDoseWidgetUpdater.refreshAll(context)
             } finally {
                 pendingResult.finish()
             }
@@ -253,6 +255,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
                 val prefs = app.preferencesRepository.getSnapshot()
                 NotificationHelper.ensureChannels(context, prefs)
                 app.reminderScheduler.rescheduleAll()
+                SageDoseWidgetUpdater.refreshAll(context)
             } finally {
                 pendingResult.finish()
             }

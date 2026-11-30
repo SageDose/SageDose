@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SageDose Home Screen Widget Palette (Dark - Deep Forest) -->
+    <color name="widget_surface">#181E1B</color>
+    <color name="widget_surface_card">#222B26</color>
+    <color name="widget_surface_tonal">#2B3630</color>
+    <color name="widget_outline">#35423B</color>
+
+    <color name="widget_primary">#86B89B</color>
+    <color name="widget_on_primary">#0E291A</color>
+    <color name="widget_primary_container">#254836</color>
+    <color name="widget_on_primary_container">#D5E8DC</color>
+
+    <color name="widget_tertiary">#E08E73</color>
+    <color name="widget_tertiary_container">#5B2A1B</color>
+    <color name="widget_on_tertiary_container">#FFDBCF</color>
+
+    <color name="widget_ink_primary">#ECEAE3</color>
+    <color name="widget_ink_secondary">#AEB9B1</color>
+</resources>

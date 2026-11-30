@@ -248,6 +248,13 @@ fun SageDoseRoot(viewModel: SageDoseViewModel) {
         viewModel.clearSnackbarMessage()
     }
 
+    LaunchedEffect(state.pendingOpenExtraDose, state.medications) {
+        if (state.pendingOpenExtraDose && state.medications.isNotEmpty()) {
+            showExtraBoosterDialog = true
+            viewModel.consumePendingExtraDose()
+        }
+    }
+
     fun navigateToPage(index: Int) {
         coroutineScope.launch {
             pagerState.animateScrollToPage(index)
@@ -726,8 +733,9 @@ fun SageDoseRoot(viewModel: SageDoseViewModel) {
         )
     }
 
-    // Dynamic Condition-Aware Check-In Dialog
-    checkInTarget?.let { (log, medName) ->
+    // Dynamic Condition-Aware Check-In & Logged-Dose Modification Dialog
+    val activeCheckInTarget = checkInTarget ?: state.pendingCheckInTarget
+    activeCheckInTarget?.let { (log, medName) ->
         val med = state.medications.firstOrNull { it.medication.id == log.medicationId }?.medication
         val promptConfig = remember(med, state.conditionProfiles) {
             ConditionTagResolver.resolveCheckInPrompt(med, state.conditionProfiles)
@@ -736,12 +744,16 @@ fun SageDoseRoot(viewModel: SageDoseViewModel) {
             log = log,
             medicationName = medName,
             promptConfig = promptConfig,
+            medication = med,
             onSaveCustomTagToCondition = { stableKey, tag, isTrigger ->
                 viewModel.addQuickTagToCondition(stableKey, tag, isTrigger)
             },
-            onDismiss = { checkInTarget = null },
-            onSaveCheckIn = { tags, triggers, note ->
-                viewModel.updateLogCheckIn(log.id, tags, triggers, note)
+            onDismiss = {
+                checkInTarget = null
+                viewModel.dismissPendingCheckIn()
+            },
+            onSaveCheckIn = { tags, triggers, note, modifiedDose ->
+                viewModel.updateLogCheckIn(log.id, tags, triggers, note, modifiedDose)
                 checkInTarget = null
             }
         )
